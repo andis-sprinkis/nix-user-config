@@ -32,8 +32,6 @@ curl
 dash
 dconf-editor
 dmenu
-docker
-docker-compose
 docx2txt
 dos2unix
 dosfstools
