@@ -684,7 +684,7 @@ LVM on LUKS.
 
 1.  Reload the window manager.
     ```sh
-    sway-msg reload
+    swaymsg reload
     ```
 
 ## Adding newly listed packages to an existing setup
