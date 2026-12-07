@@ -306,15 +306,9 @@ ${prompt_symbol}"
   . "${XDG_DATA_HOME:-$HOME/.local/share}/zsh/plugins/fast-syntax-highlighting/fast-syntax-highlighting.plugin.zsh"
 
   {
-    if [[ "$zshrc_path" -nt "${zshrc_path}.zwc" ]]; then
-      zcompile "$zshrc_path"
-    fi
-  } &!
-
-  {
-    for plugin_path in "${XDG_DATA_HOME:-$HOME/.local/share}/zsh/plugins/fast-syntax-highlighting/fast-syntax-highlighting.plugin.zsh" "${XDG_DATA_HOME:-$HOME/.local/share}/zsh/plugins/zsh-system-clipboard/zsh-system-clipboard.zsh" "${XDG_DATA_HOME:-$HOME/.local/share}/git-completion/git-completion.plugin.zsh"; do
-      if [[ -s "$plugin_path" ]] && [[ ! -s "${plugin_path}.zwc" || "$plugin_path" -nt "${plugin_path}.zwc" ]]; then
-        zcompile "$plugin_path"
+    for module in "${XDG_CONFIG_HOME:-$HOME/.config}/zsh/.zshrc" "${XDG_DATA_HOME:-$HOME/.local/share}/zsh/plugins/fast-syntax-highlighting/fast-syntax-highlighting.plugin.zsh" "${XDG_DATA_HOME:-$HOME/.local/share}/zsh/plugins/zsh-system-clipboard/zsh-system-clipboard.zsh" "${XDG_DATA_HOME:-$HOME/.local/share}/git-completion/git-completion.plugin.zsh"; do
+      if [[ -s "$module" ]] && [[ ! -s "${module}.zwc" || "$module" -nt "${module}.zwc" ]]; then
+        zcompile "$module"
       fi
     done
   } &!
