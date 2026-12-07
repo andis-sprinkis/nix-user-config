@@ -51,6 +51,13 @@ if [ -z "${HAS_INTERACTIVE_SET:-""}" ]; then
   # history file path
   export HISTFILE="${XDG_CACHE_HOME:-$HOME/.cache}/shell/history"
 
+  # shellcheck disable=SC3028
+  case "${OSTYPE:-"$(uname)"}" in
+    [dD]"arwin"*)
+      PATH="${ENVPATHDIFF}${PATH}"
+    ;;
+  esac
+
   export PATH="${XDG_DATA_HOME:-$HOME/.local/share}/pyenv/shims:${PATH}"
 
   export HAS_INTERACTIVE_SET="1"

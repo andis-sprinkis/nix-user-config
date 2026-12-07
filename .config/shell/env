@@ -216,8 +216,5 @@ fi
 case "${OSTYPE:-"$(uname)"}" in
   [dD]"arwin"*)
     export ENVPATHDIFF="$ENVPATHDIFF"
-
-    PATH="$(echo "$PATH" | sed -e "s|${ENVPATHDIFF}||g")"
-    PATH="${ENVPATHDIFF}${PATH}"
   ;;
 esac
