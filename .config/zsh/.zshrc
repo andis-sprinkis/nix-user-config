@@ -304,4 +304,12 @@ ${prompt_symbol}"
   fpath=($fpath "${XDG_DATA_HOME:-$HOME/.local/share}/git-completion/zsh")
 
   . "${XDG_DATA_HOME:-$HOME/.local/share}/zsh/plugins/fast-syntax-highlighting/fast-syntax-highlighting.plugin.zsh"
+
+  {
+    for plugin_path in "${XDG_DATA_HOME:-$HOME/.local/share}/zsh/plugins/fast-syntax-highlighting/fast-syntax-highlighting.plugin.zsh" "${XDG_DATA_HOME:-$HOME/.local/share}/zsh/plugins/zsh-system-clipboard/zsh-system-clipboard.zsh"; do
+      if [[ -s "$plugin_path" ]] && [[ ! -s "${plugin_path}.zwc" || "$plugin_path" -nt "${plugin_path}.zwc" ]]; then
+        zcompile "$plugin_path"
+      fi
+    done
+  } &!
 }
