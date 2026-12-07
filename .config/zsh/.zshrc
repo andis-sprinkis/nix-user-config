@@ -296,8 +296,8 @@ ${prompt_symbol}"
     fpath[1,0]="${BREW_PREFIX}/share/zsh/site-functions"
 
     # completion plugins on macos
-    . "${BREW_PREFIX}/opt/fzf/shell/completion.zsh" 2> "/dev/null"
-    . "${BREW_PREFIX}/opt/pyenv/completions/pyenv.zsh" 2> "/dev/null"
+    # . "${BREW_PREFIX}/opt/fzf/shell/completion.zsh" 2> "/dev/null"
+    # . "${BREW_PREFIX}/opt/pyenv/completions/pyenv.zsh" 2> "/dev/null"
   fi
 
   # git-completion plugin
@@ -306,7 +306,7 @@ ${prompt_symbol}"
   . "${XDG_DATA_HOME:-$HOME/.local/share}/zsh/plugins/fast-syntax-highlighting/fast-syntax-highlighting.plugin.zsh"
 
   {
-    for plugin_path in "${XDG_DATA_HOME:-$HOME/.local/share}/zsh/plugins/fast-syntax-highlighting/fast-syntax-highlighting.plugin.zsh" "${XDG_DATA_HOME:-$HOME/.local/share}/zsh/plugins/zsh-system-clipboard/zsh-system-clipboard.zsh"; do
+    for plugin_path in "${XDG_DATA_HOME:-$HOME/.local/share}/zsh/plugins/fast-syntax-highlighting/fast-syntax-highlighting.plugin.zsh" "${XDG_DATA_HOME:-$HOME/.local/share}/zsh/plugins/zsh-system-clipboard/zsh-system-clipboard.zsh" "${XDG_DATA_HOME:-$HOME/.local/share}/git-completion/git-completion.plugin.zsh"; do
       if [[ -s "$plugin_path" ]] && [[ ! -s "${plugin_path}.zwc" || "$plugin_path" -nt "${plugin_path}.zwc" ]]; then
         zcompile "$plugin_path"
       fi
