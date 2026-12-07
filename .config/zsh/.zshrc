@@ -189,7 +189,7 @@ ${prompt_symbol}"
   esac
 
   local zcompdump="${ZDOTDIR:-"$HOME"}/.zcompdump"
-  local zcompdump_age_max_s="172800" # 24h = 86400s, 1h =  3600s
+  local zcompdump_age_max_s="604800" # 24h = 86400s, 1h = 3600s
 
   local tmp=${(%):-%D{%s}}
   if [[ ! -f "$zcompdump" || "$(($tmp - "$(LOCALE=C "${statcmd[@]}" "$zcompdump")"))" -gt "$zcompdump_age_max_s" ]]; then
