@@ -305,8 +305,11 @@ ${prompt_symbol}"
 
   . "${XDG_DATA_HOME:-$HOME/.local/share}/zsh/plugins/fast-syntax-highlighting/fast-syntax-highlighting.plugin.zsh"
 
+
+  zcompile "${XDG_CONFIG_HOME:-$HOME/.config}/shell/interactive"
+
   {
-    for module in "${XDG_CONFIG_HOME:-$HOME/.config}/zsh/.zshrc" "${XDG_CONFIG_HOME:-$HOME/.config}/zsh/.zshenv" "${XDG_CONFIG_HOME:-$HOME/.config}/zsh/.zlogin" "${XDG_CONFIG_HOME:-$HOME/.config}/zsh/.zlogout" "${XDG_DATA_HOME:-$HOME/.local/share}/zsh/plugins/fast-syntax-highlighting/fast-syntax-highlighting.plugin.zsh" "${XDG_DATA_HOME:-$HOME/.local/share}/zsh/plugins/zsh-system-clipboard/zsh-system-clipboard.zsh" "${XDG_DATA_HOME:-$HOME/.local/share}/git-completion/git-completion.plugin.zsh"; do
+    for module in "${XDG_CONFIG_HOME:-$HOME/.config}/shell/alias" "${XDG_CONFIG_HOME:-$HOME/.config}/shell/gui" "${XDG_CONFIG_HOME:-$HOME/.config}/shell/env" "${XDG_CONFIG_HOME:-$HOME/.config}/shell/interactive" "${XDG_CONFIG_HOME:-$HOME/.config}/shell/login" "${XDG_CONFIG_HOME:-$HOME/.config}/shell/logout" "${XDG_CONFIG_HOME:-$HOME/.config}/zsh/.zshrc" "${XDG_CONFIG_HOME:-$HOME/.config}/zsh/.zshenv" "${XDG_CONFIG_HOME:-$HOME/.config}/zsh/.zlogin" "${XDG_CONFIG_HOME:-$HOME/.config}/zsh/.zlogout" "${XDG_DATA_HOME:-$HOME/.local/share}/zsh/plugins/fast-syntax-highlighting/fast-syntax-highlighting.plugin.zsh" "${XDG_DATA_HOME:-$HOME/.local/share}/zsh/plugins/zsh-system-clipboard/zsh-system-clipboard.zsh" "${XDG_DATA_HOME:-$HOME/.local/share}/git-completion/git-completion.plugin.zsh"; do
       if [[ -s "$module" ]] && [[ ! -s "${module}.zwc" || "$module" -nt "${module}.zwc" ]]; then
         zcompile "$module"
       fi
