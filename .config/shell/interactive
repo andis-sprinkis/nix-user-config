@@ -5,6 +5,22 @@
 #   export COLORTERM="truecolor"
 # fi
 
+if [ -z "${HAS_INTERACTIVE_SET:-""}" ]; then
+  # history file path
+  export HISTFILE="${XDG_CACHE_HOME:-$HOME/.cache}/shell/history"
+
+  # shellcheck disable=SC3028
+  case "${OSTYPE:-"$(uname)"}" in
+    [dD]"arwin"*)
+      PATH="${ENVPATHDIFF}${PATH}"
+    ;;
+  esac
+
+  export PATH="${XDG_DATA_HOME:-$HOME/.local/share}/pyenv/shims:${PATH}"
+
+  export HAS_INTERACTIVE_SET="1"
+fi
+
 # launch tmux
 if [ -z "${TMUX:-""}" ] && [ "$TERM" != "linux" ] && [ -z "${NO_TMUX:-""}" ]; then
   # shellcheck disable=SC3028
@@ -45,22 +61,6 @@ export GPG_TTY="${TTY:-"$(tty)"}"
 # shellcheck disable=SC3028
 if [ "${DISPLAY:-""}" ] && [ "${UID:-"$(id -u)"}" -lt "1000" ]; then
   unset DISPLAY
-fi
-
-if [ -z "${HAS_INTERACTIVE_SET:-""}" ]; then
-  # history file path
-  export HISTFILE="${XDG_CACHE_HOME:-$HOME/.cache}/shell/history"
-
-  # shellcheck disable=SC3028
-  case "${OSTYPE:-"$(uname)"}" in
-    [dD]"arwin"*)
-      PATH="${ENVPATHDIFF}${PATH}"
-    ;;
-  esac
-
-  export PATH="${XDG_DATA_HOME:-$HOME/.local/share}/pyenv/shims:${PATH}"
-
-  export HAS_INTERACTIVE_SET="1"
 fi
 
 # lfcd

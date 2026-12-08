@@ -172,8 +172,7 @@
   local prompt_symbol="%{$fg[$role_params[1]]%}$role_params[2]%{$reset_color%} "
   local lf="${LF_LEVEL:+"%{$bg[green]$fg[black]%} lf(${LF_LEVEL}) %{$reset_color%}"}"
 
-  PROMPT="${lf}${userhost}${ssh_status}${vcs_info}${cwd_path}
-${prompt_symbol}"
+  PROMPT="${lf}${userhost}${ssh_status}${vcs_info}${cwd_path}"$'\n'"${prompt_symbol}"
 
   # auto/tab completion
   setopt "GLOB_COMPLETE" "LIST_PACKED" "LIST_ROWS_FIRST" "LIST_TYPES"
