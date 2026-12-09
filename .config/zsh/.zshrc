@@ -5,12 +5,16 @@
   local data="${XDG_DATA_HOME:-$HOME/.local/share}"
   local cache="${XDG_CACHE_HOME:-$HOME/.cache}"
 
-  deferred_plugins() {
-    add-zsh-hook -d "precmd" "deferred_plugins"
-    unfunction "deferred_plugins"
+  _zsh_defer_plugins() {
+    local fd=$1
+    # 1. Deregister the handler and close the file descriptor immediately
+    zle -F "$fd"
+    exec {fd}<&-
+    unfunction _zsh_defer_plugins
 
-    local data="${XDG_DATA_HOME:-$HOME/.local/share}"
+    local data=${XDG_DATA_HOME:-$HOME/.local/share}
 
+    # 2. Configure & load zsh-system-clipboard first
     () {
       case $OSTYPE in
         linux*)
@@ -30,7 +34,18 @@
       . "$data/zsh/plugins/zsh-system-clipboard/zsh-system-clipboard.zsh"
     }
 
-    . "${data}/zsh/plugins/fast-syntax-highlighting/fast-syntax-highlighting.plugin.zsh"
+    # 3. Load fast-syntax-highlighting last so it wraps all newly registered widgets
+    . "$data/zsh/plugins/fast-syntax-highlighting/fast-syntax-highlighting.plugin.zsh"
+
+    # 4. Force ZLE to redraw the line if you already started typing
+    zle && zle -R
+  }
+
+  # Open /dev/null on a dynamic file descriptor and attach it to ZLE's event loop
+  () {
+    local fd
+    exec {fd}</dev/null
+    zle -F "$fd" _zsh_defer_plugins
   }
 
   # generic interactive shell configuration
@@ -102,7 +117,6 @@
 
   autoload -Uz "add-zsh-hook"
   add-zsh-hook "preexec" "command_permission"
-  add-zsh-hook "precmd" "deferred_plugins"
 
   # fn: preexec
   preexec() {
