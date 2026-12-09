@@ -29,13 +29,17 @@
         fi
 
         if [[ "$ZSH_SYSTEM_CLIPBOARD_METHOD" ]]; then
-          if [[ "$TMUX" ]]; then export ZSH_SYSTEM_CLIPBOARD_TMUX_SUPPORT="true"; fi
+          if [[ "$TMUX" ]]; then
+            export ZSH_SYSTEM_CLIPBOARD_TMUX_SUPPORT="true"
+          fi
 
           . "${data}/zsh/plugins/zsh-system-clipboard/zsh-system-clipboard.zsh"
         fi
       ;;
       *)
-        if [[ "$TMUX" ]]; then export ZSH_SYSTEM_CLIPBOARD_TMUX_SUPPORT="true"; fi
+        if [[ "$TMUX" ]]; then
+          export ZSH_SYSTEM_CLIPBOARD_TMUX_SUPPORT="true"
+        fi
 
         . "${data}/zsh/plugins/zsh-system-clipboard/zsh-system-clipboard.zsh"
       ;;
