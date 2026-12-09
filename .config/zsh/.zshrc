@@ -74,7 +74,7 @@
   # fn: preexec
   preexec() {
     # increase inactivity timeout
-    if [ "${TMOUT:-""}" != "0" ]; then
+    if [[ "$TMOUT" != "0" ]]; then
       TMOUT="5400"
     fi
 
@@ -121,7 +121,7 @@
 
     local timenow=${(%):-%D{%s%3.}}
 
-    if [ "${timethen:-""}" ]; then
+    if [[ "${timethen:-""}" ]]; then
       exittime=${(%):-%D{%T}}
     fi
 
@@ -129,12 +129,12 @@
     printf "\033]0;%s\007" "$PWD" &!
 
     local tmout_status=""
-    if [ "${TMOUT:-""}" = "0" ]; then
+    if [[ "$TMOUT" = "0" ]]; then
       tmout_status="TMOUT0 ";
     fi
 
     # set RPROMPT prompt
-    if [ "${timethen:-""}" ]; then
+    if [[ "${timethen:-""}" ]]; then
       local d_ms="$((timenow - timethen))"
       local  d_s="$((d_ms / 1000))"
       local   ms="$((d_ms % 1000))"
@@ -158,7 +158,7 @@
   }
 
   # set PROMPT (PS1) prompt
-  if [ "$USER" = "root" ]; then
+  if [[ "$USER" = "root" ]]; then
     local role_params=("magenta" "#")
   else
     local role_params=("cyan" "$")
@@ -252,22 +252,22 @@
 
   case "$OSTYPE" in
     "linux"*)
-      if [ "$UID" -ge "1000" ]; then
-        if [ "${DISPLAY:-""}" ] && [ -z "${WAYLAND_DISPLAY:-""}" ]; then
+      if [[ "$UID" -ge "1000" ]]; then
+        if [[ "$DISPLAY" ]] && [[ -z "$WAYLAND_DISPLAY" ]]; then
           export ZSH_SYSTEM_CLIPBOARD_METHOD="xcc"
-        elif [ "${WAYLAND_DISPLAY:-""}" ]; then
+        elif [[ "$WAYLAND_DISPLAY" ]]; then
           export ZSH_SYSTEM_CLIPBOARD_METHOD="wlc"
-        elif [ "${TMUX:-""}" ]; then
+        elif [[ "$TMUX" ]]; then
           export ZSH_SYSTEM_CLIPBOARD_METHOD="tmux"
         fi
       else
-        if [ "${TMUX:-""}" ]; then
+        if [[ "$TMUX" ]]; then
           export ZSH_SYSTEM_CLIPBOARD_METHOD="tmux"
         fi
       fi
 
-      if [ "${ZSH_SYSTEM_CLIPBOARD_METHOD:-""}" ]; then
-        if [ "${TMUX:-""}" ]; then
+      if [[ "$ZSH_SYSTEM_CLIPBOARD_METHOD" ]]; then
+        if [[ "$TMUX" ]]; then
           export ZSH_SYSTEM_CLIPBOARD_TMUX_SUPPORT="true"
         fi
 
@@ -275,7 +275,7 @@
       fi
     ;;
     *)
-      if [ "${TMUX:-""}" ]; then
+      if [[ "$TMUX" ]]; then
         export ZSH_SYSTEM_CLIPBOARD_TMUX_SUPPORT="true"
       fi
 
@@ -283,7 +283,7 @@
     ;;
   esac
 
-  if [ "${BREW_PREFIX:-""}" ]; then
+  if [[ "$BREW_PREFIX" ]]; then
     # use homebrew site-functions
     fpath[1,0]="${BREW_PREFIX}/share/zsh/site-functions"
 
