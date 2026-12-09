@@ -101,10 +101,6 @@
   setopt "SHARE_HISTORY" "APPEND_HISTORY" "HIST_EXPIRE_DUPS_FIRST" "AUTOCD" "PROMPT_SUBST" "INTERACTIVE_COMMENTS"
   disable "r"
 
-  # enable colors
-  autoload -Uz "colors"
-  colors
-
   # remember last dir
   autoload -Uz "chpwd_recent_dirs" "cdr"
   add-zsh-hook "chpwd" "chpwd_recent_dirs"
@@ -113,7 +109,44 @@
   # vcs_info git prompt
   autoload -Uz "vcs_info"
   zstyle ":vcs_info:*" "enable" "git"
-  zstyle ":vcs_info:git:*" "formats" "$bg[white]$fg[black]  %b "
+  zstyle ':vcs_info:git:*' "formats" '%K{white}%F{black}  %b '
+
+  typeset -g _zsh_vcs_fd=0
+
+  _zsh_vcs_callback() {
+    local fd=$1
+    zle -F "$fd"
+
+    # Read the formatted vcs_info string from the background worker
+    local new_vcs
+    IFS= read -r -u "$fd" new_vcs
+    exec {fd}<&-
+    _zsh_vcs_fd=0
+
+    # Only trigger a prompt redraw if the Git branch/status actually changed
+    if [[ $vcs_info_msg_0_ != $new_vcs ]]; then
+      vcs_info_msg_0_=$new_vcs
+      zle && zle reset-prompt
+    fi
+  }
+
+  _zsh_vcs_async() {
+    # If a previous slow git check is still running, cancel and close its FD
+    if (( _zsh_vcs_fd )); then
+      zle -F "$_zsh_vcs_fd"
+      exec {_zsh_vcs_fd}<&-
+      _zsh_vcs_fd=0
+    fi
+
+    # Spawn vcs_info in a background subshell piped to a dynamic file descriptor
+    exec {_zsh_vcs_fd}< <(
+      vcs_info
+      print -r -- "$vcs_info_msg_0_"
+    )
+    zle -F "$_zsh_vcs_fd" _zsh_vcs_callback
+  }
+
+  add-zsh-hook precmd _zsh_vcs_async
 
   ZLE_RPROMPT_INDENT="0"
 
@@ -161,22 +194,19 @@
     vcs_info
   }
 
-  # set PROMPT (PS1) prompt
-  if [[ "$USER" = "root" ]]; then
-    local role_params=("magenta" "#")
-  else
-    local role_params=("cyan" "$")
-  fi
+  () {
+    local role_color
+    (( EUID == 0 )) && role_color=magenta || role_color=cyan
 
-  local userhost="%{$bg[$role_params[1]] $fg[black]%}%n@%M %{$reset_color%}"
-  local ssh_variables="${SSH_CLIENT:-""}${SSH_CONNECTION:-""}${SSH_TTY:-""}"
-  local ssh_status="${ssh_variables:+"%{$bg[blue]$fg[black]%} SSH %{$reset_color%}"}"
-  local vcs_info="\$vcs_info_msg_0_%{$reset_color%}"
-  local cwd_path="%{$bg[white]$fg[black]%} %/ %{$reset_color%}"
-  local prompt_symbol="%{$fg[$role_params[1]]%}$role_params[2]%{$reset_color%} "
-  local lf="${LF_LEVEL:+"%{$bg[green]$fg[black]%} lf(${LF_LEVEL}) %{$reset_color%}"}"
+    local lf=${LF_LEVEL:+"%K{green}%F{black} lf(${LF_LEVEL}) %f%k"}
+    local userhost="%K{$role_color} %F{black}%n@%M %f%k"
+    local ssh_status=${${SSH_CLIENT:-${SSH_CONNECTION:-$SSH_TTY}}:+"%K{blue}%F{black} SSH %f%k"}
+    local vcs_info='${vcs_info_msg_0_}'
+    local cwd_path='%K{white}%F{black} %/ %f%k'
+    local prompt_symbol="%F{$role_color}%#%f "
 
-  PROMPT="${lf}${userhost}${ssh_status}${vcs_info}${cwd_path}"$'\n'"${prompt_symbol}"
+    PROMPT="${lf}${userhost}${ssh_status}${vcs_info}${cwd_path}"$'\n'"${prompt_symbol}"
+  }
 
   # auto/tab completion
   setopt "GLOB_COMPLETE" "LIST_PACKED" "LIST_ROWS_FIRST" "LIST_TYPES"
