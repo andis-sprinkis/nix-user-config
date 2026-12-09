@@ -192,7 +192,7 @@
     local ssh_status=${${SSH_CLIENT:-${SSH_CONNECTION:-$SSH_TTY}}:+"%K{blue}%F{black} SSH %f%k"}
     local vcs_info='${vcs_info_msg_0_}'
     local cwd_path='%K{white}%F{black} %/ %f%k'
-    local prompt_symbol="%F{$role_color}%#%f "
+    local prompt_symbol="%F{$role_color}%(!.#.$)%f "
 
     PROMPT="${lf}${userhost}${ssh_status}${vcs_info}${cwd_path}"$'\n'"${prompt_symbol}"
   }
