@@ -326,12 +326,14 @@
   }
 
   {
+    setopt extended_glob local_options
+    local cfg=${XDG_CONFIG_HOME:-$HOME/.config}
+    local data=${XDG_DATA_HOME:-$HOME/.local/share}
     local module
     local -a modules=(
       "$cfg"/shell/{alias,env,gui,interactive,login,logout}(.N)
       "$cfg"/zsh/.{zlogin,zlogout,zshenv,zshrc}(.N)
       "$zcompdump"(.N)
-      "$data"/git-completion/git-completion.plugin.zsh
       "$data"/zsh/plugins/**/*.zsh(.N)
       "$data"/git-completion/**/*.zsh(.N)
     )
