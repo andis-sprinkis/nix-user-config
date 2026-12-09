@@ -5,49 +5,6 @@
   local data="${XDG_DATA_HOME:-$HOME/.local/share}"
   local cache="${XDG_CACHE_HOME:-$HOME/.cache}"
 
-  _zsh_defer_plugins() {
-    local fd=$1
-    # 1. Deregister the handler and close the file descriptor immediately
-    zle -F "$fd"
-    exec {fd}<&-
-    unfunction _zsh_defer_plugins
-
-    local data=${XDG_DATA_HOME:-$HOME/.local/share}
-
-    # 2. Configure & load zsh-system-clipboard first
-    () {
-      case $OSTYPE in
-        linux*)
-          if (( UID >= 1000 )) && [[ -n $WAYLAND_DISPLAY ]]; then
-            ZSH_SYSTEM_CLIPBOARD_METHOD=wlc
-          elif (( UID >= 1000 )) && [[ -n $DISPLAY ]]; then
-            ZSH_SYSTEM_CLIPBOARD_METHOD=xcc
-          elif [[ -n $TMUX ]]; then
-            ZSH_SYSTEM_CLIPBOARD_METHOD=tmux
-          else
-            return
-          fi
-          ;;
-      esac
-
-      [[ -n $TMUX ]] && ZSH_SYSTEM_CLIPBOARD_TMUX_SUPPORT=true
-      . "$data/zsh/plugins/zsh-system-clipboard/zsh-system-clipboard.zsh"
-    }
-
-    # 3. Load fast-syntax-highlighting last so it wraps all newly registered widgets
-    . "$data/zsh/plugins/fast-syntax-highlighting/fast-syntax-highlighting.plugin.zsh"
-
-    # 4. Force ZLE to redraw the line if you already started typing
-    zle && zle -R
-  }
-
-  # Open /dev/null on a dynamic file descriptor and attach it to ZLE's event loop
-  () {
-    local fd
-    exec {fd}</dev/null
-    zle -F "$fd" _zsh_defer_plugins
-  }
-
   # generic interactive shell configuration
   . "${cfg}/shell/interactive"
 
@@ -304,6 +261,69 @@
 
   # git-completion plugin
   fpath=($fpath "${data}/git-completion/zsh")
+
+  typeset -ga _zsh_defer_queue=(
+    '_zsh_load_clipboard'
+    '_zsh_load_fsh'
+  )
+
+  _zsh_load_clipboard() {
+    unfunction _zsh_load_clipboard
+    local data=${XDG_DATA_HOME:-$HOME/.local/share}
+
+    case $OSTYPE in
+      linux*)
+        if (( UID >= 1000 )) && [[ -n $WAYLAND_DISPLAY ]]; then
+          ZSH_SYSTEM_CLIPBOARD_METHOD=wlc
+        elif (( UID >= 1000 )) && [[ -n $DISPLAY ]]; then
+          ZSH_SYSTEM_CLIPBOARD_METHOD=xcc
+        elif [[ -n $TMUX ]]; then
+          ZSH_SYSTEM_CLIPBOARD_METHOD=tmux
+        else
+          return
+        fi
+        ;;
+    esac
+
+    [[ -n $TMUX ]] && ZSH_SYSTEM_CLIPBOARD_TMUX_SUPPORT=true
+    . "$data/zsh/plugins/zsh-system-clipboard/zsh-system-clipboard.zsh"
+  }
+
+  _zsh_load_fsh() {
+    unfunction _zsh_load_fsh
+    local data=${XDG_DATA_HOME:-$HOME/.local/share}
+    . "$data/zsh/plugins/fast-syntax-highlighting/fast-syntax-highlighting.plugin.zsh"
+  }
+
+  _zsh_defer_worker() {
+    local fd=$1
+    zle -F "$fd"
+    exec {fd}<&-
+
+    # Pop and execute the next task in the queue
+    local next=${_zsh_defer_queue[1]}
+    shift _zsh_defer_queue
+    eval "$next"
+
+    # Refresh ZLE buffer if you already started typing
+    zle && zle -R
+
+    # Re-arm the event loop for the next tick if tasks remain, otherwise clean up
+    if (( ${#_zsh_defer_queue} )); then
+      exec {fd}</dev/null
+      zle -F "$fd" _zsh_defer_worker
+    else
+      unset _zsh_defer_queue
+      unfunction _zsh_defer_worker
+    fi
+  }
+
+  # Kick off tick 1 after the first prompt renders
+  () {
+    local fd
+    exec {fd}</dev/null
+    zle -F "$fd" _zsh_defer_worker
+  }
 
   {
     local module
