@@ -1,8 +1,51 @@
 #!/usr/bin/env sh
 
 () {
+  local cfg="${XDG_CONFIG_HOME:-$HOME/.config}"
+  local data="${XDG_DATA_HOME:-$HOME/.local/share}"
+  local cache="${XDG_CACHE_HOME:-$HOME/.cache}"
+
+  _load_deferred_plugins() {
+    local cfg="${XDG_CONFIG_HOME:-$HOME/.config}"
+    local data="${XDG_DATA_HOME:-$HOME/.local/share}"
+    unfunction "_load_deferred_plugins"
+    add-zsh-hook -d "precmd" "_load_deferred_plugins"
+
+    # configure zsh-system-clipboard
+    unset "ZSH_SYSTEM_CLIPBOARD_METHOD"
+
+    case "$OSTYPE" in
+      "linux"*)
+        if [[ "$UID" -ge "1000" ]]; then
+          if [[ "$DISPLAY" ]] && [[ -z "$WAYLAND_DISPLAY" ]]; then
+            export ZSH_SYSTEM_CLIPBOARD_METHOD="xcc"
+          elif [[ "$WAYLAND_DISPLAY" ]]; then
+            export ZSH_SYSTEM_CLIPBOARD_METHOD="wlc"
+          elif [[ "$TMUX" ]]; then
+            export ZSH_SYSTEM_CLIPBOARD_METHOD="tmux"
+          fi
+        else
+          if [[ "$TMUX" ]]; then export ZSH_SYSTEM_CLIPBOARD_METHOD="tmux"; fi
+        fi
+
+        if [[ "$ZSH_SYSTEM_CLIPBOARD_METHOD" ]]; then
+          if [[ "$TMUX" ]]; then export ZSH_SYSTEM_CLIPBOARD_TMUX_SUPPORT="true"; fi
+
+          . "${data}/zsh/plugins/zsh-system-clipboard/zsh-system-clipboard.zsh"
+        fi
+      ;;
+      *)
+        if [[ "$TMUX" ]]; then export ZSH_SYSTEM_CLIPBOARD_TMUX_SUPPORT="true"; fi
+
+        . "${data}/zsh/plugins/zsh-system-clipboard/zsh-system-clipboard.zsh"
+      ;;
+    esac
+
+    . "${data}/zsh/plugins/fast-syntax-highlighting/fast-syntax-highlighting.plugin.zsh"
+  }
+
   # generic interactive shell configuration
-  . "${XDG_CONFIG_HOME:-$HOME/.config}/shell/interactive"
+  . "${cfg}/shell/interactive"
 
   # fn: cursor shape for different vi modes
   case "$TERM" in
@@ -70,6 +113,7 @@
 
   autoload -Uz "add-zsh-hook"
   add-zsh-hook "preexec" "command_permission"
+  add-zsh-hook "precmd" "_load_deferred_plugins"
 
   # fn: preexec
   preexec() {
@@ -104,7 +148,7 @@
   # remember last dir
   autoload -Uz "chpwd_recent_dirs" "cdr"
   add-zsh-hook "chpwd" "chpwd_recent_dirs"
-  zstyle ":chpwd:*" "recent-dirs-file" "${XDG_CACHE_HOME:-$HOME/.cache}/zsh/chpwd-recent-dirs"
+  zstyle ":chpwd:*" "recent-dirs-file" "${cache}/zsh/chpwd-recent-dirs"
 
   # vcs_info git prompt
   autoload -Uz "vcs_info"
@@ -190,11 +234,10 @@
   local zcompdump="${ZDOTDIR:-"$HOME"}/.zcompdump"
   local zcompdump_age_max_s="604800" # 24h = 86400s, 1h = 3600s
 
-  local tmp=${(%):-%D{%s}}
-  if [[ ! -f "$zcompdump" || "$(($tmp - "$(LOCALE=C "${statcmd[@]}" "$zcompdump")"))" -gt "$zcompdump_age_max_s" ]]; then
-    compinit
+  if [[ -n ${zcompdump}(#qN.mh+24) ]]; then
+    compinit -d "$zcompdump"
   else
-    compinit -C
+    compinit -C -d "$zcompdump"
   fi
 
   zstyle -e ':completion:*:default' 'list-colors' 'BASE_OF_PREFIX="${PREFIX##*/}" && reply=("${BASE_OF_PREFIX:+=(#b)($BASE_OF_PREFIX)(*)=0=1;35=0}:$LS_COLORS")'
@@ -247,42 +290,6 @@
   zle -N "fzf_search_history"
   bindkey "^k" "fzf_search_history"
 
-  # configure zsh-system-clipboard
-  unset ZSH_SYSTEM_CLIPBOARD_METHOD
-
-  case "$OSTYPE" in
-    "linux"*)
-      if [[ "$UID" -ge "1000" ]]; then
-        if [[ "$DISPLAY" ]] && [[ -z "$WAYLAND_DISPLAY" ]]; then
-          export ZSH_SYSTEM_CLIPBOARD_METHOD="xcc"
-        elif [[ "$WAYLAND_DISPLAY" ]]; then
-          export ZSH_SYSTEM_CLIPBOARD_METHOD="wlc"
-        elif [[ "$TMUX" ]]; then
-          export ZSH_SYSTEM_CLIPBOARD_METHOD="tmux"
-        fi
-      else
-        if [[ "$TMUX" ]]; then
-          export ZSH_SYSTEM_CLIPBOARD_METHOD="tmux"
-        fi
-      fi
-
-      if [[ "$ZSH_SYSTEM_CLIPBOARD_METHOD" ]]; then
-        if [[ "$TMUX" ]]; then
-          export ZSH_SYSTEM_CLIPBOARD_TMUX_SUPPORT="true"
-        fi
-
-        . "${XDG_DATA_HOME:-$HOME/.local/share}/zsh/plugins/zsh-system-clipboard/zsh-system-clipboard.zsh"
-      fi
-    ;;
-    *)
-      if [[ "$TMUX" ]]; then
-        export ZSH_SYSTEM_CLIPBOARD_TMUX_SUPPORT="true"
-      fi
-
-      . "${XDG_DATA_HOME:-$HOME/.local/share}/zsh/plugins/zsh-system-clipboard/zsh-system-clipboard.zsh"
-    ;;
-  esac
-
   if [[ "$BREW_PREFIX" ]]; then
     # use homebrew site-functions
     fpath[1,0]="${BREW_PREFIX}/share/zsh/site-functions"
@@ -293,32 +300,21 @@
   fi
 
   # git-completion plugin
-  fpath=($fpath "${XDG_DATA_HOME:-$HOME/.local/share}/git-completion/zsh")
-
-  . "${XDG_DATA_HOME:-$HOME/.local/share}/zsh/plugins/fast-syntax-highlighting/fast-syntax-highlighting.plugin.zsh"
+  fpath=($fpath "${data}/git-completion/zsh")
 
   {
+    local module
     local -a modules=(
-      "${XDG_CONFIG_HOME:-$HOME/.config}/shell/alias"
-      "${XDG_CONFIG_HOME:-$HOME/.config}/shell/env"
-      "${XDG_CONFIG_HOME:-$HOME/.config}/shell/gui"
-      "${XDG_CONFIG_HOME:-$HOME/.config}/shell/interactive"
-      "${XDG_CONFIG_HOME:-$HOME/.config}/shell/login"
-      "${XDG_CONFIG_HOME:-$HOME/.config}/shell/logout"
-      "${XDG_CONFIG_HOME:-$HOME/.config}/zsh/.zlogin"
-      "${XDG_CONFIG_HOME:-$HOME/.config}/zsh/.zlogout"
-      "${XDG_CONFIG_HOME:-$HOME/.config}/zsh/.zshenv"
-      "${XDG_CONFIG_HOME:-$HOME/.config}/zsh/.zshrc"
-      "$zcompdump"
-      "${XDG_DATA_HOME:-$HOME/.local/share}/git-completion/git-completion.plugin.zsh"
-      "${XDG_DATA_HOME:-$HOME/.local/share}/zsh/plugins/fast-syntax-highlighting/fast-syntax-highlighting.plugin.zsh"
-      "${XDG_DATA_HOME:-$HOME/.local/share}/zsh/plugins/zsh-system-clipboard/zsh-system-clipboard.zsh"
+      "$cfg"/shell/{alias,env,gui,interactive,login,logout}(.N)
+      "$cfg"/zsh/.{zlogin,zlogout,zshenv,zshrc}(.N)
+      "$zcompdump"(.N)
+      "$data"/git-completion/git-completion.plugin.zsh
+      "$data"/zsh/plugins/**/*.zsh(.N)
+      "$data"/git-completion/**/*.zsh(.N)
     )
 
-    for module in "${modules[@]}"; do
-      if [[ -s "$module" ]] && [[ ! -s "${module}.zwc" || "$module" -nt "${module}.zwc" ]]; then
-        zcompile "$module"
-      fi
+    for module in $modules; do
+      [[ -s $module && ( ! -s $module.zwc || $module -nt $module.zwc ) ]] && zcompile -R -- $module
     done
   } &!
 }
