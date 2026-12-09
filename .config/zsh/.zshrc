@@ -8,39 +8,28 @@
   # generic interactive shell configuration
   . "${cfg}/shell/interactive"
 
-  # fn: cursor shape for different vi modes
-  case "$TERM" in
-    "linux")
-      # cur_block="\x1b\x5b?6;$((8+4+2+1));$((37+0+8+4+2+1))\x63"
-      cur_block="\x1b\x5b?6;15;52\x63"
-      cur_beam="\x1b\x5b?2\x63"
-    ;;
-    *)
-      cur_block="\033[2 q"
-      cur_beam="\033[6 q"
-    ;;
-  esac
+  # Pre-evaluate raw escape sequences once at startup
+  if [[ $TERM == linux ]]; then
+    typeset -g _cur_block=$'\e[?6;15;52c'
+    typeset -g _cur_beam=$'\e[?2c'
+  else
+    typeset -g _cur_block=$'\e[2 q'
+    typeset -g _cur_beam=$'\e[6 q'
+  fi
 
-  # fn: zle widgets
   zle-keymap-select() {
-    case "$KEYMAP" in
-      "vicmd")
-        echo -n "$cur_block"
-      ;;
-      "viins"|"main")
-        echo -n "$cur_beam"
-      ;;
+    case $KEYMAP in
+      vicmd)      print -n -- $_cur_block ;;
+      viins|main) print -n -- $_cur_beam ;;
     esac
   }
 
-  zle -N "zle-keymap-select"
-
+  # Reset cursor to beam whenever a new prompt line initializes
   zle-line-init() {
-    if zle -K "viins"; then
-      echo -n "$cur_beam"
-    fi
+    print -n -- $_cur_beam
   }
 
+  zle -N "zle-keymap-select"
   zle -N "zle-line-init"
 
   # fn: expand alias in insert mode
