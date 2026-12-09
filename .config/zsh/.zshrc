@@ -5,45 +5,30 @@
   local data="${XDG_DATA_HOME:-$HOME/.local/share}"
   local cache="${XDG_CACHE_HOME:-$HOME/.cache}"
 
-  _load_deferred_plugins() {
-    local cfg="${XDG_CONFIG_HOME:-$HOME/.config}"
+  deferred_plugins() {
+    add-zsh-hook -d "precmd" "deferred_plugins"
+    unfunction "deferred_plugins"
+
     local data="${XDG_DATA_HOME:-$HOME/.local/share}"
-    unfunction "_load_deferred_plugins"
-    add-zsh-hook -d "precmd" "_load_deferred_plugins"
 
-    # configure zsh-system-clipboard
-    unset "ZSH_SYSTEM_CLIPBOARD_METHOD"
-
-    case "$OSTYPE" in
-      "linux"*)
-        if [[ "$UID" -ge "1000" ]]; then
-          if [[ "$DISPLAY" ]] && [[ -z "$WAYLAND_DISPLAY" ]]; then
-            export ZSH_SYSTEM_CLIPBOARD_METHOD="xcc"
-          elif [[ "$WAYLAND_DISPLAY" ]]; then
-            export ZSH_SYSTEM_CLIPBOARD_METHOD="wlc"
-          elif [[ "$TMUX" ]]; then
-            export ZSH_SYSTEM_CLIPBOARD_METHOD="tmux"
+    () {
+      case $OSTYPE in
+        linux*)
+          if (( UID >= 1000 )) && [[ -n $WAYLAND_DISPLAY ]]; then
+            ZSH_SYSTEM_CLIPBOARD_METHOD=wlc
+          elif (( UID >= 1000 )) && [[ -n $DISPLAY ]]; then
+            ZSH_SYSTEM_CLIPBOARD_METHOD=xcc
+          elif [[ -n $TMUX ]]; then
+            ZSH_SYSTEM_CLIPBOARD_METHOD=tmux
+          else
+            return
           fi
-        else
-          if [[ "$TMUX" ]]; then export ZSH_SYSTEM_CLIPBOARD_METHOD="tmux"; fi
-        fi
+          ;;
+      esac
 
-        if [[ "$ZSH_SYSTEM_CLIPBOARD_METHOD" ]]; then
-          if [[ "$TMUX" ]]; then
-            export ZSH_SYSTEM_CLIPBOARD_TMUX_SUPPORT="true"
-          fi
-
-          . "${data}/zsh/plugins/zsh-system-clipboard/zsh-system-clipboard.zsh"
-        fi
-      ;;
-      *)
-        if [[ "$TMUX" ]]; then
-          export ZSH_SYSTEM_CLIPBOARD_TMUX_SUPPORT="true"
-        fi
-
-        . "${data}/zsh/plugins/zsh-system-clipboard/zsh-system-clipboard.zsh"
-      ;;
-    esac
+      [[ -n $TMUX ]] && ZSH_SYSTEM_CLIPBOARD_TMUX_SUPPORT=true
+      . "$data/zsh/plugins/zsh-system-clipboard/zsh-system-clipboard.zsh"
+    }
 
     . "${data}/zsh/plugins/fast-syntax-highlighting/fast-syntax-highlighting.plugin.zsh"
   }
@@ -117,7 +102,7 @@
 
   autoload -Uz "add-zsh-hook"
   add-zsh-hook "preexec" "command_permission"
-  add-zsh-hook "precmd" "_load_deferred_plugins"
+  add-zsh-hook "precmd" "deferred_plugins"
 
   # fn: preexec
   preexec() {
