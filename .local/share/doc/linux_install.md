@@ -78,7 +78,7 @@ With LVM on LUKS, systemd-boot bootloader, hibernation, applying user personal c
     - RAM <=1 GB – at least the size of RAM, at most double the size of RAM.
     - RAM >1 GB – at least equal to the square root of the RAM size and at most double the size of RAM.
     - With hibernation – equal to size of RAM + the square root of the RAM size.
-1.  Reduce /home partition by 256MiB for e2scrub use.
+1.  Reduce /home partition by 256MiB so `e2scrub` can safely create LVM snapshots for online filesystem checks.
     ```sh
     lvreduce -L -256M nvme0n1_luks0_volgrp0/home
     ```
@@ -570,7 +570,7 @@ LVM on LUKS.
     ```sh
     lvcreate -l 100%FREE nvme1n1_luks0_volgrp0 -n data
     ```
-1. Reduce the /data logical partition by 256MiB for e2scrub use.
+1. Reduce the /data logical partition by 256MiB so `e2scrub` can safely create LVM snapshots for online filesystem checks.
     ```sh
     lvreduce -L -256M nvme1n1_luks0_volgrp0/data
     ```
