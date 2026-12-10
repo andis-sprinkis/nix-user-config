@@ -42,8 +42,7 @@ case "$task" in
         IFS="" read -r "_" < "/dev/tty"
       ;;
     esac
-    ;;
-
+  ;;
   *)
     exit "3"
   ;;
