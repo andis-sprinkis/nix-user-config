@@ -8,6 +8,7 @@ FPATH_INPUT="$1"
 FPATH="$(set +e; readlink -f "$FPATH_INPUT"; set -e)"
 MIME="$(file --mime-type --brief "$FPATH")"
 BRIEF="$(file --brief "$FPATH")"
+IS_LF="${2:+"1"}"
 W_CHR="${2:-"${COLUMNS:-"$(tput cols 2>/dev/null || echo "80")"}"}"
 H_CHR="${3:-"${LINES:-"$(tput lines 2>/dev/null || echo "24")"}"}"
 FPATH_THUMB=""
@@ -20,14 +21,15 @@ find_util() {
 }
 
 thumb_cache_create() {
-  dir_cache_thumb="/tmp/previewer_${USER:-"$(whoami)"}/thumbnails"
+  dir_cache_thumb="/tmp/previewer_${USER:-"$(id -un)"}/thumbnails"
 
+  # hash="$(ls -liLd -- "$FPATH" 2> "/dev/null: | cksum | awk '{print $1 "_" $2}')"
   hash="$(stat --printf '%n\0%i\0%F\0%s\0%W\0%Y' -- "$FPATH" | sha1sum)"
   hash="${hash%%"  -"}"
 
   FPATH_THUMB="${dir_cache_thumb}/${hash}"
 
-  if [ -d "$dir_cache_thumb" ] || mkdir -p "$dir_cache_thumb"; then
+  if mkdir -p "$dir_cache_thumb"; then
     chmod "700" "$dir_cache_thumb"
     return "0"
   fi
@@ -81,7 +83,11 @@ print_hardlink() {
 print_strings() {
   if find_util "strings"; then
     echo "Strings:"
-    strings "$FPATH"
+    if [ "$IS_LF" ]; then
+      head -c "65536" "$TARGET" | strings "$FPATH" | head -n "$H_CHR"
+    else
+      strings "$FPATH"
+    fi
   else
     return "1"
   fi
@@ -137,7 +143,11 @@ print_als() {
 
 print_bat() {
   if find_util "bat"; then
-    ansifilter "$FPATH" | bat --color=always --italic-text=always --style=plain --file-name "$FPATH"
+    if [ "${IS_LF:-""}" ]; then
+      ansifilter "$FPATH" | bat --color=always --style=plain --line-range ":${H_CHR}" --file-name "$FPATH"
+    else
+      ansifilter "$FPATH" | bat --color=always --style=plain --file-name "$FPATH"
+    fi
   else
     return "1"
   fi
@@ -145,11 +155,15 @@ print_bat() {
 
 print_hexdump() {
   if find_util "hexdump"; then
-    bytes="1048576"
+    if [ "$IS_LF" ]; then
+      hexdump -C -n "$((H_CHR * 16))" "$FPATH"
+    else
+      bytes="1048576"
 
-    echo "First ${bytes} bytes or less:"
+      echo "First ${bytes} bytes or less:"
 
-    hexdump -C -n "$bytes" "$FPATH"
+      hexdump -C -n "$bytes" "$FPATH"
+    fi
   fi
 }
 
@@ -467,7 +481,12 @@ case "$MIME" in
     print_stat
   ;;
   "application/octet-stream")
-    # TODO: re-try by file extension
+    # case "${FPATH##*.}" in
+    #   "json"|"jsonl"|"toml"|"yaml"|"yml"|"ts"|"tsx"|"log"|"conf"|"ini"|"env")
+    #     print_bat
+    #   ;;
+    # esac
+
     if print_strings; then
       echo
     fi
