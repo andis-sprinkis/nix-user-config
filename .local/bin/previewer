@@ -8,7 +8,7 @@ FPATH_INPUT="$1"
 FPATH="$(set +e; readlink -f "$FPATH_INPUT"; set -e)"
 MIME="$(file --mime-type --brief "$FPATH")"
 BRIEF="$(file --brief "$FPATH")"
-IS_LF="${2:+"1"}"
+HAS_WH="${2:+"${3:+"1"}"}"
 W_CHR="${2:-"${COLUMNS:-"$(tput cols 2>/dev/null || echo "80")"}"}"
 H_CHR="${3:-"${LINES:-"$(tput lines 2>/dev/null || echo "24")"}"}"
 FPATH_THUMB=""
@@ -83,7 +83,7 @@ print_hardlink() {
 print_strings() {
   if find_util "strings"; then
     echo "Strings:"
-    if [ "$IS_LF" ]; then
+    if [ "$HAS_WH" ]; then
       head -c "65536" "$TARGET" | strings "$FPATH" | head -n "$H_CHR"
     else
       strings "$FPATH"
@@ -143,7 +143,7 @@ print_als() {
 
 print_bat() {
   if find_util "bat"; then
-    if [ "${IS_LF:-""}" ]; then
+    if [ "$HAS_WH" ]; then
       ansifilter "$FPATH" | bat --color=always --style=plain --line-range ":${H_CHR}" --file-name "$FPATH"
     else
       ansifilter "$FPATH" | bat --color=always --style=plain --file-name "$FPATH"
@@ -155,7 +155,7 @@ print_bat() {
 
 print_hexdump() {
   if find_util "hexdump"; then
-    if [ "$IS_LF" ]; then
+    if [ "$HAS_WH" ]; then
       hexdump -C -n "$((H_CHR * 16))" "$FPATH"
     else
       bytes="1048576"
