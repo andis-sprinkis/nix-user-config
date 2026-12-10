@@ -40,7 +40,7 @@ With LVM on LUKS, systemd-boot bootloader, hibernation, applying user personal c
         ```
 1.  Wipe the installation target disk. This document assumes installation target disk is `/dev/nvme0n1` (use `lsblk` to list block devices).
     ```sh
-    cryptsetup open --type plain --key-file /dev/urandom --sector-size 4096 /dev/nvme1n1 to_be_wiped
+    cryptsetup open --type plain --key-file /dev/urandom --sector-size 4096 /dev/nvme0n1 to_be_wiped
     dd if=/dev/zero of=/dev/mapper/to_be_wiped bs=1M status=progress
     cryptsetup close to_be_wiped
     ```
@@ -413,7 +413,7 @@ With LVM on LUKS, systemd-boot bootloader, hibernation, applying user personal c
     ```
 1.  Install AUR packages.
     ```sh
-    cd $HOME/nix-user-config/.local/share/doc/pkg_list/arch
+    cd $HOME/nix-user-config/.local/share/pkg_list/arch
     yay -S --needed $(cat ./aur | paste -s -d ' ' -)
     ```
 1.  Install user general configuration for regular user.
