@@ -1,8 +1,9 @@
 #!/usr/bin/env sh
 set -euf
-IFS_="$IFS"
-NL="
-"
+
+if [ "$#" -lt "2" ]; then
+  exit "2"
+fi
 
 task="$1" cmd="$2"
 
@@ -10,69 +11,39 @@ shift "2"
 
 case "$task" in
   "exec"|"exec_wait")
-    case "$task" in
-      "exec")
-        shell_task="shell"
-      ;;
-      "exec_wait")
-        shell_task="shell_wait"
-      ;;
-    esac
+    : "${TERMINAL:?"TERMINAL environment variable is not set"}"
 
-    fp_files=""
-
-    if [ "$#" != "0" ]; then
-      fp_files="$(mktemp)"
-
-      while [ "$#" != "0" ]; do
-        echo "$1" >> "$fp_files"
-        shift
-      done
+    if [ "$task" = "exec" ]; then
+      shell_task="shell"
+    else
+      shell_task="shell_wait"
     fi
 
-    exec $TERMINAL -e \
-      "/usr/bin/env" "sh" "-c" "terminal_shell_cmd ${shell_task} \"${cmd}\"${fp_files:+" \"${fp_files}\""}"
+    exec "$TERMINAL" -e "$0" "$shell_task" "$cmd" "$@"
   ;;
   "shell"|"shell_wait")
-    fp_files="${1:-""}"
-
-    set --
-
     IFS=" "
-    for arg in $cmd; do
-      IFS="$IFS_"
-
-      set -- "$@" "$arg"
-    done
-    IFS="$IFS_"
-
-    if [ "$fp_files" ]; then
-      files="$(cat "$fp_files")"
-
-      IFS="$NL"
-      for f in $files; do
-        IFS="$IFS_"
-
-        set -- "$@" "$f"
-      done
-      IFS="$IFS_"
-
-      set +e; rm "$fp_files"; set -e;
-    fi
+    # shellcheck disable=SC2086
+    set -- $cmd "$@"
+    unset IFS
 
     case "$task" in
       "shell")
-        exec env "$@"
+        exec env -- "$@"
       ;;
       "shell_wait")
         set +e
-        env "$@"
-        echo "(${?}) Press Enter to exit"
+        env -- "$@"
+        exit_code="$?"
         set -e
-        IFS= read -r "_" < "/dev/tty"
+
+        printf "(%d) Press Enter to exit" "$exit_code"
+
+        IFS="" read -r "_" < "/dev/tty"
       ;;
     esac
-  ;;
+    ;;
+
   *)
     exit "3"
   ;;
