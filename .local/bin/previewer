@@ -1,5 +1,6 @@
 #!/usr/bin/env sh
 set -euf
+trap "exit" "PIPE"
 NL="
 "
 
@@ -7,11 +8,9 @@ FPATH_INPUT="$1"
 FPATH="$(set +e; readlink -f "$FPATH_INPUT"; set -e)"
 MIME="$(file --mime-type --brief "$FPATH")"
 BRIEF="$(file --brief "$FPATH")"
-W_CHR="${2:-"${COLUMNS:-"$(tput cols)"}"}"
-H_CHR="${3:-"${LINES:-"$(tput lines)"}"}"
+W_CHR="${2:-"${COLUMNS:-"$(tput cols 2>/dev/null || echo "80")"}"}"
+H_CHR="${3:-"${LINES:-"$(tput lines 2>/dev/null || echo "24")"}"}"
 FPATH_THUMB=""
-
-trap "exit" "PIPE"
 
 find_util() {
   if ! command -v "$1" 1>/dev/null 2>/dev/null; then
@@ -119,7 +118,7 @@ print_chafa() {
         --animate "off" \
         --polite "on" \
         --work "1" \
-        -s "${W_CHR:-"$(tput cols)"}x${H_CHR:-"$(tput lines)"}" \
+        -s "${W_CHR}x${H_CHR}" \
         "$1"
     fi
   else
