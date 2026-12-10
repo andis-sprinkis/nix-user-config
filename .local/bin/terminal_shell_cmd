@@ -67,7 +67,7 @@ case "$task" in
       "shell_wait")
         set +e
         env "$@"
-        echo "(${?}) Press any key to exit"
+        echo "(${?}) Press Enter to exit"
         set -e
         IFS= read -r "_" < "/dev/tty"
       ;;
