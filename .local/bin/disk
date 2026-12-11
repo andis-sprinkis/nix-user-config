@@ -58,7 +58,7 @@ df -P -k | sed -n '
 
   if [ -z "$opt_f" ]; then
     case "$1" in
-      "none"|"tmpfs"|"efivarfs"|"dev"|*".appimage")
+      "none"|"tmpfs"|"efivarfs"|"dev"|"devfs"|*".appimage")
         continue
       ;;
       "run")
