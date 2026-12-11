@@ -88,7 +88,8 @@ df -P -k | sed -n '
   if [ "$avail" = "-" ]; then avail="0"; fi
 
   if [ "$blocks" = "0" ]; then
-    free_pcnt="0"
+    fmt_sever="$fmt_mute"
+    sym_sever=""
   else
     free_pcnt="$(((avail * 100) / blocks))"
   fi
@@ -308,8 +309,10 @@ df -P -k | sed -n '
     ;;
   esac
 
-  printf \
-    "${fmt_sever}%s${fmt_reset}${fmt_mute}%s${fmt_reset} ${fmt_sever}%s%%%s %s${fmt_reset}${fmt_mute}\\%s (%s)${fmt_reset}\n" \
-    "$path_mpt_rev_name" "$path_mpt_rev_path" "$free_pcnt" "$sym_sever" "$human_free" "$human_total" "$path_dev_rev"
+  if [ "$blocks" = "0" ]; then
+    printf "${fmt_mute}%s%s - - (%s)${fmt_reset}\n" "$path_mpt_rev_name" "$path_mpt_rev_path" "$path_dev_rev"
+  else
+    printf "${fmt_sever}%s${fmt_reset}${fmt_mute}%s${fmt_reset} ${fmt_sever}%s%%%s %s${fmt_reset}${fmt_mute}\\%s (%s)${fmt_reset}\n" "$path_mpt_rev_name" "$path_mpt_rev_path" "$free_pcnt" "$sym_sever" "$human_free" "$human_total" "$path_dev_rev"
+  fi
 done
 IFS="$IFS_"
