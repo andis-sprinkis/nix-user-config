@@ -87,10 +87,7 @@ df -P -k | sed -n '
 
   if [ "$avail" = "-" ]; then avail="0"; fi
 
-  if [ "$blocks" = "0" ]; then
-    fmt_sever="$fmt_mute"
-    sym_sever=""
-  else
+  if [ "$blocks" != "0" ]; then
     free_pcnt="$(((avail * 100) / blocks))"
 
     fmt_sever="\033[0;32m"
