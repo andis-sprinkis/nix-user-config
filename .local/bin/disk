@@ -92,66 +92,66 @@ df -P -k | sed -n '
     sym_sever=""
   else
     free_pcnt="$(((avail * 100) / blocks))"
-  fi
 
-  fmt_sever="\033[0;32m"
-  sym_sever=""
+    fmt_sever="\033[0;32m"
+    sym_sever=""
 
-  if [ "$free_pcnt" -lt "10" ]; then
-    fmt_sever="\033[0;31m"
-    sym_sever="!"
-  elif [ "$free_pcnt" -lt "40" ]; then
-    fmt_sever="\033[0;33m"
-    sym_sever="~"
-  fi
-
-  human_free=""
-  human_total=""
-  for size in "free" "total"; do
-    case "$size" in
-      "free")
-        var="$avail"
-      ;;
-      "total")
-        var="$blocks"
-      ;;
-    esac
-
-    if [ "$var" = "0" ]; then
-      ans="0K"
-    else
-      scl="$((
-        var < 1024 ? 1 :
-          var < 1048576 ? 1024 :
-            var < 1073741824 ? 1048576 :
-              var < 1099511627776 ? 1073741824 :
-                var < 1125899906842624 ? 1099511627776 :
-                  0
-      ))"
-
-      case "$scl" in
-        "1") unit="K" ;;
-        "1024") unit="M" ;;
-        "1048576") unit="G" ;;
-        "1073741824") unit="T" ;;
-        "1099511627776") unit="P" ;;
-        *) scl="1099511627776"; unit="P" ;;
-      esac
-
-      ans="$(((var * 10) / scl))"
-      ans="${ans%[0-9]}.${ans#"${ans%[0-9]}"}"
-      ans="${ans%".0"}${unit}"
+    if [ "$free_pcnt" -lt "10" ]; then
+      fmt_sever="\033[0;31m"
+      sym_sever="!"
+    elif [ "$free_pcnt" -lt "40" ]; then
+      fmt_sever="\033[0;33m"
+      sym_sever="~"
     fi
 
-    case "$size" in
-      "free")
-        human_free="$ans"
-      ;;
-      "total")
-        human_total="$ans"
-      ;;
-    esac
-  done
+    human_free=""
+    human_total=""
+    for size in "free" "total"; do
+      case "$size" in
+        "free")
+          var="$avail"
+        ;;
+        "total")
+          var="$blocks"
+        ;;
+      esac
+
+      if [ "$var" = "0" ]; then
+        ans="0K"
+      else
+        scl="$((
+          var < 1024 ? 1 :
+            var < 1048576 ? 1024 :
+              var < 1073741824 ? 1048576 :
+                var < 1099511627776 ? 1073741824 :
+                  var < 1125899906842624 ? 1099511627776 :
+                    0
+        ))"
+
+        case "$scl" in
+          "1") unit="K" ;;
+          "1024") unit="M" ;;
+          "1048576") unit="G" ;;
+          "1073741824") unit="T" ;;
+          "1099511627776") unit="P" ;;
+          *) scl="1099511627776"; unit="P" ;;
+        esac
+
+        ans="$(((var * 10) / scl))"
+        ans="${ans%[0-9]}.${ans#"${ans%[0-9]}"}"
+        ans="${ans%".0"}${unit}"
+      fi
+
+      case "$size" in
+        "free")
+          human_free="$ans"
+        ;;
+        "total")
+          human_total="$ans"
+        ;;
+      esac
+    done
+  fi
 
   path_mpt_rev=""
   path_dev_rev=""
@@ -311,9 +311,13 @@ df -P -k | sed -n '
   esac
 
   if [ "$blocks" = "0" ]; then
-    printf "${fmt_mute}%s%s - - (%s)${fmt_reset}\n" "$path_mpt_rev_name" "$path_mpt_rev_path" "$path_dev_rev"
+    printf "%b%s%s - - (%s)%b\n" "$fmt_mute" "$path_mpt_rev_name" "$path_mpt_rev_path" "$path_dev_rev" "$fmt_reset"
   else
-    printf "${fmt_sever}%s${fmt_reset}${fmt_mute}%s${fmt_reset} ${fmt_sever}%s%%%s %s${fmt_reset}${fmt_mute}\\%s (%s)${fmt_reset}\n" "$path_mpt_rev_name" "$path_mpt_rev_path" "$free_pcnt" "$sym_sever" "$human_free" "$human_total" "$path_dev_rev"
+    printf "%b%s%b%b%s%b %b%s%%%s %s%b%b\\%s (%s)%b\n" \
+      "$fmt_sever" "$path_mpt_rev_name" "$fmt_reset" \
+      "$fmt_mute" "$path_mpt_rev_path" "$fmt_reset" \
+      "$fmt_sever" "$free_pcnt" "$sym_sever" "$human_free" "$fmt_reset" \
+      "$fmt_mute" "$human_total" "$path_dev_rev" "$fmt_reset"
   fi
 done
 IFS="$IFS_"
