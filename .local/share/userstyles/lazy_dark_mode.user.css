@@ -1,7 +1,7 @@
 /* ==UserStyle==
 @name         Lazy dark mode
 @namespace    https://sprinkis.com
-@version      0.311.0
+@version      0.312.0
 @license      MIT
 @description  A lazy dark mode.
 @author       Andis Spriņķis (https://sprinkis.com)
@@ -24,7 +24,7 @@ domain("zsh.sourceforge.io") {
     frame,
     iframe,
     object {
-      filter: invert() hue-rotate(180);
+      filter: invert() hue-rotate(180deg);
     }
   }
 
@@ -54,7 +54,7 @@ domain("wiktionary.org") {
     frame,
     iframe,
     object {
-      filter: invert() hue-rotate(180);
+      filter: invert() hue-rotate(180deg);
     }
 
     img[src*="/upload.wikimedia.org/"] {
@@ -93,7 +93,7 @@ regexp("https://web\\.archive\\.org/(?!web).*")
     frame,
     iframe,
     object {
-      filter: invert() hue-rotate(180);
+      filter: invert() hue-rotate(180deg);
     }
   }
 }
@@ -109,7 +109,7 @@ regexp("https://web\\.archive\\.org/(?!web).*")
     frame,
     iframe,
     object {
-      filter: invert() hue-rotate(180);
+      filter: invert() hue-rotate(180deg);
     }
   }
 }
@@ -534,7 +534,7 @@ url-prefix("https://www.w3.org/WAI/")
     frame,
     iframe,
     object {
-      filter: invert() hue-rotate(180);
+      filter: invert() hue-rotate(180deg);
     }
   }
 }
