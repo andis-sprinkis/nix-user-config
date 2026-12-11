@@ -42,7 +42,7 @@ done
 
 export LC_ALL="C"
 
-fmt_reset="\033[0m" fmt_sever="\033[0;32m" fmt_mute="\033[0;90m"
+fmt_reset="\033[0m" fmt_mute="\033[0;90m"
 
 sep="$(printf '\037')"
 IFS="" 
