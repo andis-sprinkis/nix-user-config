@@ -232,6 +232,7 @@ text/x-haskell=pager.desktop
 text/x-idl=pager.desktop
 text/x-imelody=pager.desktop
 text/x-install=pager.desktop
+text/x-installshield-lid=pager.desktop
 text/x-iptables=pager.desktop
 text/x-java=pager.desktop
 text/x-kaitai-struct=pager.desktop
