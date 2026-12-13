@@ -28,6 +28,8 @@ chromium
 clang
 cmake
 colord
+coolercontrol
+coolercontrold
 curl
 dash
 dconf-editor
