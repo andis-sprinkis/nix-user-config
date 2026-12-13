@@ -53,7 +53,14 @@ in_pager() {
   done
   IFS="$IFS_"
 
-  exec $PAGER "$@"
+  set +e
+  $PAGER "$@"
+  exit="$?"
+  set -e
+
+  "${XDG_CONFIG_HOME:-"$HOME/.config"}/lf/exec/_set-title" 0</dev/null 1>/dev/null 2>/dev/null & disown
+
+  exit "$exit"
 }
 
 in_opener() {

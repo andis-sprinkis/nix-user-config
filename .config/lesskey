@@ -14,4 +14,4 @@ v pshell $EDITOR ""%g"" \n
 #env
 LESS = --LINE-NUMBERS --LONG-PROMPT --RAW-CONTROL-CHARS --clear-screen --HILITE-UNREAD --incsearch --ignore-case --jump-target=.5\$ --line-num-width=5\$ --mouse --emouse=all --status-column --tabs=2\$ --tilde --use-color --wheel-lines=6\$ --wordwrap --color=P-\$ --color=NK\$ --color=RK\$ --color=E-\$
 LESSHISTFILE = -
-LESSOPEN = |previewer %s
+LESSOPEN = |INVOKED_BY_LESS=1 previewer %s

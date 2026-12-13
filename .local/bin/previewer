@@ -6,6 +6,11 @@ NL="
 
 FPATH_INPUT="$1"
 FPATH="$(set +e; readlink -f "$FPATH_INPUT"; set -e)"
+
+if [ "${INVOKED_BY_LESS:-""}" ]; then
+  printf '\033[22;0t\033]0;less: %s\007' "$FPATH" > /dev/tty 2>/dev/null
+fi
+
 MIME="$(file --mime-type --brief "$FPATH")"
 BRIEF="$(file --brief "$FPATH")"
 HAS_WH="${2:+"${3:+"1"}"}"
