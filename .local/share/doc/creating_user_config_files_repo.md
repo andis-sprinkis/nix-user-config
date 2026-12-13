@@ -16,7 +16,7 @@ For executing Git commands with user config repository parameters, it is conveni
 
 -   Via `alias` in a shell startup file:
     ```sh
-    alias dotgit="${XDG_STATE_HOME:-$HOME/.local/state}/dotfiles_git" --work-tree=$HOME
+    alias dotgit="git --git-dir=${XDG_STATE_HOME:-$HOME/.local/state}/dotfiles_git" --work-tree=$HOME
     ```
 -   Or as a script in `PATH`:
 
