@@ -1,15 +1,21 @@
 #!/usr/bin/env sh
 set -euf
-NL="
-"
 
 tmp="$(mktemp)"
 
-echo "# vi: nowrap ft=${NL}$(tmux capture-pane -pS -)" > "$tmp"
+# Write modeline and full scrollback safely without backslash expansion
+printf '# vi: nowrap ft=\n' > "$tmp"
+tmux "capture-pane" -pS - >> "$tmp"
+
+# Count lines cleanly without filename or leading whitespace
+lines="$(($(wc -l < "$tmp")))"
 
 arg=""
-case "$EDITOR" in
-  "vi"|"vim"|"nvim"|"nano") arg="\+$(wc -l "$tmp")" ;;
+case "${EDITOR:-"vi"}" in
+  "vi"|*"/vi"|"vi"\ *|"vim"|*"/vim"|"vim"\ *|"nvim"|*"/nvim"|"nvim"\ *|"nano"|*"/nano"|"nano"\ *)
+    arg="+${lines}"
+  ;;
 esac
 
-tmux split-pane "cat ${tmp} | ${EDITOR} ${arg}; rm ${tmp}"
+# Pass file directly to editor and clean up after exit
+tmux split-window "${EDITOR:-"vi"} $arg '$tmp'; rm -f '$tmp'"
