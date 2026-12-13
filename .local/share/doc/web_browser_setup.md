@@ -6,18 +6,35 @@
 
 - On Linux:
 
-    ```sh
-    cd "$HOME/.config/mozilla/firefox/PROFILE_ID.default-release"
-    ln -s "../../../firefox/user.js" "user.js"
-    ln -s "../../../firefox/chrome" "chrome"
-    ```
+    1. ```sh
+        cd "$HOME/.config/mozilla/firefox/PROFILE_ID.default-release"
+        ln -s "../../../firefox/user.js" "user.js"
+        ln -s "../../../firefox/chrome" "chrome"
+       ```
 
-    Close Mozilla Firefox and run:
+    1. Close Mozilla Firefox and run:
 
-    ```sh
-    mozlz4a "$HOME/.config/firefox/search.json" "$HOME/.config/firefox/search.json.mozlz4"
-    cp "$HOME/.config/firefox/search.json.mozlz4" "$HOME/.config/mozilla/firefox/PROFILE_ID.default-release/search.json.mozlz4"
-    ```
+        ```sh
+        mozlz4a "$HOME/.config/firefox/search.json" "$HOME/.config/firefox/search.json.mozlz4"
+        cp "$HOME/.config/firefox/search.json.mozlz4" "$HOME/.config/mozilla/firefox/PROFILE_ID.default-release/search.json.mozlz4"
+        ```
+
+    1. Remedy of rotated, multi-monitor vertical sync issue.
+
+        1. Create policies directory.
+
+            ```sh
+            sudo mkdir -p "/etc/firefox/policies"
+            ```
+
+        1. Create policies configuration file `/etc/firefox/policies/policies.json`.
+
+            ```sh
+            sudo cat > "/etc/firefox/policies/policies.json" << 'js'
+            user_pref("widget.wayland.vsync.enabled", false);
+            user_pref("layout.frame_rate", 75); // Matching the monitor refresh rate
+            js
+            ```
 
 - On macOS:
 
@@ -199,3 +216,4 @@ wlv
 - [Understand Chrome policy management - Chrome Enterprise and Education Help](https://support.google.com/chrome/a/answer/9037717?hl=en-EN)
 - [Chrome Enterprise Policy List & Management | Documentation](https://chromeenterprise.google/policies/)
 - [List of Chromium Command Line Switches « Peter Beverloo](https://peter.sh/experiments/chromium-command-line-switches/)
+- [GitHub Gist - Fix issue with Firefox Wayland Dropped Frames on Youtube Videos](https://gist.github.com/defron/ff9321584a9f03c19c07aead7314053f)
