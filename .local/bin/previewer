@@ -61,18 +61,18 @@ print_symlink() {
   fi
 
   if [ -z "$FPATH" ]; then
-    printf "\x1b[0;31;1m%s\x1b[0m\n\n" "Broken or inaccessible symbolic link."
+    printf "\033[0;31;1m%s\033[0m\n\n" "Broken or inaccessible symbolic link."
     print_stat
     exit "0"
   fi
 
   if [ ! -e "$FPATH" ]; then
-    printf "\x1b[0;31;1m%s\x1b[0m\n%s\n\n" "Broken or inaccessible symbolic link to:" "$FPATH"
+    printf "\033[0;31;1m%s\033[0m\n%s\n\n" "Broken or inaccessible symbolic link to:" "$FPATH"
     print_stat
     exit "0"
   fi
 
-  printf "\x1b[0;1m%s\x1b[0m\n%s\n\n" "Symbolic link to:" "$FPATH"
+  printf "\033[0;1m%s\033[0m\n%s\n\n" "Symbolic link to:" "$FPATH"
 }
 
 print_hardlink() {
@@ -459,7 +459,7 @@ case "$MIME" in
           )"
 
           if [ "$dev" ]; then
-            printf "\x1b[0;1m%s\x1b[0m\n%s\n" "Mount point of:" "${dev}"
+            printf "\033[0;1m%s\033[0m\n%s\n" "Mount point of:" "${dev}"
             echo
             df -h "$dev"
           fi

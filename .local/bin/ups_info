@@ -15,7 +15,7 @@ for device in $ups_devices; do
   IFS="$IFS_"
   name="${device%%:*}"
 
-  printf '\x1b[0;1;7m %s \x1b[0m\n\n' "$device"
+  printf '\033[0;1;7m %s \033[0m\n\n' "$device"
 
   status="$(set +e; upsc "$name"; set -e)"
 
@@ -30,7 +30,7 @@ for device in $ups_devices; do
   cmds="$(set +e; upscmd -l "$name"; set -e)"
 
   if [ "$cmds" ]; then
-    echo "$cmds" | tail "+3" | sed -e "s/^\(.*.\) - \(.*.\)$/\x1b[0;1mupscmd ${name} \1\x1b[0m\n    \2\n/g"
+    echo "$cmds" | tail "+3" | sed -e "s/^\(.*.\) - \(.*.\)$/\033[0;1mupscmd ${name} \1\033[0m\n    \2\n/g"
 
     echo "Usage:
     upscmd [-u <username>] [-p <password>] [-w] [-t <timeout>] ${name} <command> [<value>]

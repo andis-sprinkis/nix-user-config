@@ -19,7 +19,7 @@ if [ ! -e "$directory" ]; then
 fi
 
 if [ "$warnings" ]; then
-  printf "\x1b[0;33m%s\x1b[0m\n\n" "$warnings"
+  printf "\033[0;33m%s\033[0m\n\n" "$warnings"
 fi
 
 # TODO: `ip address`, `ip -f inet address`, `ip -br -f inet address`, `ip -o -f inet address` command on Linux
@@ -122,7 +122,7 @@ if command -v "qrencode" 1> "/dev/null" 2> "/dev/null"; then
   echo "$url" | qrencode -t "ansiutf8"
 fi
 
-printf "URL: \x1b[0;35m%s\x1b[0m\n" "${url}"
+printf "URL: \033[0;35m%s\033[0m\n" "${url}"
 
 if [ "${WAYLAND_DISPLAY:-""}" ] && command -v "wl-copy" 1> "/dev/null" 2> "/dev/null"; then
   echo "$url" | wl-copy
@@ -160,7 +160,7 @@ esac
 echo "${NL}Interface: ${ifc} | IP: ${ip} | Port: ${port} | Directory: ${directory}"
 
 if [ "$warnings" ]; then
-  printf "\x1b[0;33m%s\x1b[0m\n" "$warnings"
+  printf "\033[0;33m%s\033[0m\n" "$warnings"
 fi
 
 echo "${NL}Python http.server log:"

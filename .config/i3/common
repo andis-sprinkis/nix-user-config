@@ -47,6 +47,11 @@ bindsym $mod+Shift+$right move right 56px; focus
 bindsym $mod+o split h
 bindsym $mod+v split v
 
+bindsym $mod+Shift+Ctrl+$left  move workspace output left
+bindsym $mod+Shift+Ctrl+$down  move workspace output down
+bindsym $mod+Shift+Ctrl+$up    move workspace output up
+bindsym $mod+Shift+Ctrl+$right move workspace output right
+
 bindsym $mod+Shift+f     fullscreen toggle; focus
 bindsym $mod+Shift+space floating toggle; move position center; focus
 bindsym $mod+space       focus mode_toggle; focus
