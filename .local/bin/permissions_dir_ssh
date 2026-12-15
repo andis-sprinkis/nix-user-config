@@ -5,9 +5,7 @@ SSH_DIR="${HOME}/.ssh"
 
 # Set 700 on ~/.ssh and all subdirectories (e.g., agent, config.d, sockets)
 find "$SSH_DIR" -type "d" -exec "chmod" "700" "{}" "+"
-
 # Set 600 on all files (private keys, configs, nested files)
 find "$SSH_DIR" -type "f" -exec "chmod" "600" "{}" "+"
-
 # Relax permissions to 644 on public keys, authorized_keys, and known_hosts
 find "$SSH_DIR" -type "f" "(" -name "*.pub" -o -name "authorized_keys" -o -name "known_hosts" ")" -exec "chmod" "644" "{}" "+"
