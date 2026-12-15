@@ -30,7 +30,7 @@ if ! pidof -q "notify-send"; then
     -a "Sound volume${dev_label}" \
     -u "low" \
     -t "1150" \
-    -h "string:x-canonical-private-synchronous:sound" \
+    -h "string:x-canonical-private-synchronous:sound-${1}" \
     -h "int:value:${vol_int}" \
     "${muted:+"MUTED, "}${vol_int}%"
 fi
