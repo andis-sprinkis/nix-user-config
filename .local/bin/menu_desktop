@@ -1,15 +1,25 @@
 #!/usr/bin/env sh
 set -euf
 
-cmd="${WAYLAND_DISPLAY:+"bemenu"}"
-cmd="${cmd:-"${DISPLAY:+"bemenu"}"}"
+# shellcheck disable=SC3028
+case "${OSTYPE:-"$(uname)"}" in
+  [dD]"arwin"*)
+    cmd="choose"
 
-if [ "$cmd" ]; then
-  set +e
-  killall -u "${USER:-"$(whoami)"}" -e "$cmd" 2> "/dev/null"
-  set -e
+    exec "$cmd" "$@"
+  ;;
+  *)
+    cmd="${WAYLAND_DISPLAY:+"bemenu"}"
+    cmd="${cmd:-"${DISPLAY:+"bemenu"}"}"
 
-  exec "$cmd" "$@"
-fi
+    if [ "$cmd" ]; then
+      set +e
+      killall -u "${USER:-"$(whoami)"}" -e "$cmd" 2> "/dev/null"
+      set -e
+
+      exec "$cmd" "$@"
+    fi
+  ;;
+esac
 
 exit "1"
