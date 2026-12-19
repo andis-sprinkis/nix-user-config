@@ -1,0 +1,5 @@
+[Desktop Entry]
+Type=Application
+Name=Sensors
+Exec=sensors_fmt_desktop
+Categories=Utility;System;
