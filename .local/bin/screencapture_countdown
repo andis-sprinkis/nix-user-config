@@ -3,9 +3,9 @@ set -euf
 
 delay="$1"
 
-if [ "$delay" = "0" ]; then exit; fi
-
-echo "$delay" 1>&2
+if [ "$delay" -gt "0" ]; then
+  echo "$delay" 1>&2
+fi
 
 while [ "$delay" -gt "0" ]; do
   delay="$((delay - 1))"

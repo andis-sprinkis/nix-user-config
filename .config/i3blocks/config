@@ -1,7 +1,16 @@
 # vi: ft=dosini
-[mem]
-command=${XDG_DATA_HOME:-$HOME/.local/share}/i3blocks/mem
+[memory]
+command=${XDG_DATA_HOME:-$HOME/.local/share}/i3blocks/memory
 interval=10
+
+[cameracapture]
+command=${XDG_DATA_HOME:-$HOME/.local/share}/i3blocks/cameracapture
+interval=3
+
+[audiocapture]
+command=${XDG_DATA_HOME:-$HOME/.local/share}/i3blocks/audiocapture
+interval=3
+signal=7
 
 [screencapture]
 command=${XDG_DATA_HOME:-$HOME/.local/share}/i3blocks/screencapture

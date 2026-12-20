@@ -1,0 +1,8 @@
+#!/usr/bin/env sh
+set -eu
+NL="
+"
+
+if fuser "/dev/video"* >"/dev/null" 2>&1; then
+  exec echo "🔴 Camera on${NL}🔴 Cam. on"
+fi
