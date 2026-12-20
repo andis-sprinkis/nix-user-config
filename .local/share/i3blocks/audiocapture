@@ -1,0 +1,8 @@
+#!/usr/bin/env sh
+set -eu
+NL="
+"
+
+if pw-cli "list-objects" "Node" 2>"/dev/null" | grep -q 'media.class = "Stream/Input/Audio"'; then
+  exec echo "🔴 Audio capture on${NL}🔴 Audio cap. on"
+fi
