@@ -37,7 +37,7 @@ dunstctl "history" | jq -r \
   [ .data[][] ] |
   length as $total |
   ($total | tostring | length) as $num_width |
-  (" " * ($num_width + 2)) as $indent |
+  (" " * ($num_width + 3)) as $indent |
   to_entries |
   map(
     (($total - .key) | tostring) as $idx_str |
@@ -77,7 +77,7 @@ dunstctl "history" | jq -r \
       map(select(. != "") | "\n\($indent)\($dim)\(.)\($reset)") |
       join("")
     ) as $formatted_urls |
-    "\($dim)\($padded_idx).\($reset) \($badge) \(.appname.data) \($reset) \($clean_summary) \($gray)\($time)\($reset)" +
+    " \($dim)\($padded_idx).\($reset) \($badge) \(.appname.data) \($reset) \($clean_summary) \($gray)\($time)\($reset)" +
     (if $clean_body != "" then "\n\n\($indent)\($clean_body)" else "" end) +
     (if $formatted_urls != "" then "\n" + $formatted_urls else "" end)
   ) |
