@@ -1,21 +1,89 @@
 #!/usr/bin/env sh
 set -euf
 
-seconds_uptime=$(date +%s -d"@$(cut -d' ' -f1 "/proc/uptime")")
-on_since="$(($(date +%s) - seconds_uptime))"
+# Calculate system boot time and date boundaries in Unix epoch seconds
+now="$(date "+%s")"
+uptime_sec="$(cut -d "." -f "1" "/proc/uptime")"
+boot_time="$((now - uptime_sec))"
+today="$(date "+%Y-%m-%d")"
+yesterday="$(date -d "@$((now - 86400))" "+%Y-%m-%d" 2>/dev/null || date -r "$((now - 86400))" "+%Y-%m-%d")"
 
-notifications_json="$(dunstctl history | jq \
-".data | .[] |
-  map({
-    # id: .id.data,
-    timestamp_iso8601: (${on_since} + ((.timestamp.data / 1000000) | floor)) | todateiso8601,
-    # timestamp_unix: (${on_since} + ((.timestamp.data / 1000000) | floor)),
-    urgency: .urgency.data,
-    appname: .appname.data,
-    summary: .summary.data,
-    data: .body.data,
-    urls: .urls.data
-  })
-")"
+# ANSI color codes (using printf so POSIX sh renders actual escape bytes)
+RED_BADGE="$(printf "%b" "\033[7;1;31m")"
+GREEN_BADGE="$(printf "%b" "\033[7;1;32m")"
+LOW_BADGE="$(printf "%b" "\033[1;100;30m")"
+GRAY="$(printf "%b" "\033[0;90m")"
+DIM="$(printf "%b" "\033[2m")"
+RESET="$(printf "%b" "\033[0m")"
 
-echo "$notifications_json" | jq
+dunstctl "history" | jq -r \
+  --argjson "boot" "$boot_time" \
+  --arg "today" "$today" \
+  --arg "yesterday" "$yesterday" \
+  --arg "red_badge" "$RED_BADGE" \
+  --arg "green_badge" "$GREEN_BADGE" \
+  --arg "low_badge" "$LOW_BADGE" \
+  --arg "gray" "$GRAY" \
+  --arg "dim" "$DIM" \
+  --arg "reset" "$RESET" '
+  def strip_markup:
+    gsub("<[^>]*>"; "") |
+    gsub("&amp;"; "&") |
+    gsub("&lt;"; "<") |
+    gsub("&gt;"; ">") |
+    gsub("&quot;"; "\"") |
+    gsub("&apos;"; "'"'"'");
+
+  [ .data[][] ] |
+  length as $total |
+  ($total | tostring | length) as $num_width |
+  (" " * ($num_width + 2)) as $indent |
+  to_entries |
+  map(
+    (($total - .key) | tostring) as $idx_str |
+    ((" " * ($num_width - ($idx_str | length))) + $idx_str) as $padded_idx |
+    .value |
+    ($boot + (.timestamp.data / 1000000 | floor)) as $epoch |
+    ($epoch | strflocaltime("%Y-%m-%d")) as $date_str |
+    (
+      if $date_str == $today then
+        "Today at " + ($epoch | strflocaltime("%H:%M"))
+      elif $date_str == $yesterday then
+        "Yesterday at " + ($epoch | strflocaltime("%H:%M"))
+      else
+        ($epoch | strflocaltime("%Y-%m-%d %H:%M"))
+      end
+    ) as $time |
+    (
+      if .urgency.data == "CRITICAL" then $red_badge
+      elif .urgency.data == "NORMAL" then $green_badge
+      else $low_badge
+      end
+    ) as $badge |
+    (.summary.data | strip_markup | gsub("\\s+"; " ") | sub("^ "; "") | sub(" $"; "")) as $clean_summary |
+    (
+      .body.data |
+      strip_markup |
+      gsub("[ \\t]+"; " ") |
+      gsub(" *\\n *"; "\n") |
+      gsub("\\n+"; "\n") |
+      sub("^\\s+"; "") |
+      sub("\\s+$"; "") |
+      gsub("\n"; "\n" + $indent)
+    ) as $clean_body |
+    (
+      .urls.data |
+      split("\n") |
+      map(select(. != "") | "\n\($indent)\($dim)\(.)\($reset)") |
+      join("")
+    ) as $formatted_urls |
+    "\($dim)\($padded_idx).\($reset) \($badge) \(.appname.data) \($reset) \($clean_summary) \($gray)\($time)\($reset)" +
+    (if $clean_body != "" then "\n\n\($indent)\($clean_body)" else "" end) +
+    (if $formatted_urls != "" then "\n" + $formatted_urls else "" end)
+  ) |
+  if length > 0 then
+    "\($dim)Recent notifications (\(length))\($reset)\n\n" + join("\n\n") + "\n\n\($dim)End of notifications.\($reset)"
+  else
+    "\($dim)There are no notifications.\($reset)"
+  end
+'
