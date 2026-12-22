@@ -1,6 +1,8 @@
 #!/usr/bin/env sh
 set -euf
 
+CURRENT_USER="${USER:-"$(id -un)"}"
+
 status() {
   if [ "${DISPLAY:-""}" ] && [ -z "${WAYLAND_DISPLAY:-""}" ]; then
     set +e
@@ -10,12 +12,12 @@ status() {
     ret_xsslock="$?"
     set -e
 
-    if [ "$ret_xscreensaver" != "0" ] && [ "$ret_xsslock" != "0" ]; then
+    if [ "$ret_xscreensaver" -ne "0" ] && [ "$ret_xsslock" -ne "0" ]; then
       echo "stopped"
       return "0"
     fi
 
-    if [ "$ret_xscreensaver" != "0" ] || [ "$ret_xsslock" != "0" ]; then
+    if [ "$ret_xscreensaver" -ne "0" ] || [ "$ret_xsslock" -ne "0" ]; then
       echo "partial"
       return "0"
     fi
@@ -39,41 +41,34 @@ status() {
 
 start() {
   if [ "${DISPLAY:-""}" ] && [ -z "${WAYLAND_DISPLAY:-""}" ]; then
-    ## Starting or reloading xscreensaver
-
-    # shellcheck disable=SC3044
     if pidof -q "xscreensaver"; then
-      xscreensaver-command --restart 1> "/dev/null" 2> "/dev/null" & disown
+      nohup "xscreensaver-command" --restart < "/dev/null" > "/dev/null" 2>&1 &
     else
-      xscreensaver --no-splash 1> "/dev/null" 2> "/dev/null" & disown
+      nohup "xscreensaver" --no-splash < "/dev/null" > "/dev/null" 2>&1 &
     fi
 
-    ## Starting xss-lock
-
-    # shellcheck disable=SC3044
     if ! pidof -q "xss-lock"; then
-      xss-lock --ignore-sleep -- xscreensaver-command -lock 1> "/dev/null" 2> "/dev/null" & disown
+      nohup "xss-lock" --ignore-sleep -- "xscreensaver-command" -lock < "/dev/null" > "/dev/null" 2>&1 &
     fi
 
     return "0"
   fi
 
-  # shellcheck disable=SC3044
   if [ "${WAYLAND_DISPLAY:-""}" ]; then
     if pidof -q "swayidle"; then
       set +e
-      killall -u "${USER:-"$(whoami)"}" "swayidle"
+      killall -u "$CURRENT_USER" -e "swayidle" > "/dev/null" 2>&1
       set -e
     fi
 
-    swayidle -w \
-      lock 'swaylock -u -f -c 000000' \
-      timeout "100" "swaymsg 'output * power off'" \
-        resume "swaymsg 'output * power on'" \
-      timeout "120" "loginctl lock-session" \
-        resume "swaymsg 'output * power on'" \
-      before-sleep "playerctl pause; loginctl lock-session" \
-      1> "/dev/null" 2> "/dev/null" & disown
+    nohup "swayidle" -w \
+      "lock" "swaylock -u -f -c 000000" \
+      "timeout" "100" "swaymsg 'output * power off'" \
+        "resume" "swaymsg 'output * power on'" \
+      "timeout" "120" "loginctl lock-session" \
+        "resume" "swaymsg 'output * power on'" \
+      "before-sleep" "playerctl pause; loginctl lock-session" \
+      < "/dev/null" > "/dev/null" 2>&1 &
 
     return "0"
   fi
@@ -84,9 +79,9 @@ start() {
 stop() {
   if [ "${DISPLAY:-""}" ] && [ -z "${WAYLAND_DISPLAY:-""}" ]; then
     set +e
-    killall -e -s "9" "xss-lock"
-    killall -e -s "9" "xscreensaver"
-    killall -e -s "9" "xscreensaver-systemd"
+    killall -u "$CURRENT_USER" -e "xss-lock" > "/dev/null" 2>&1
+    killall -u "$CURRENT_USER" -e "xscreensaver" > "/dev/null" 2>&1
+    killall -u "$CURRENT_USER" -e "xscreensaver-systemd" > "/dev/null" 2>&1
     set -e
 
     return "0"
@@ -94,7 +89,7 @@ stop() {
 
   if [ "${WAYLAND_DISPLAY:-""}" ]; then
     set +e
-    killall -e -s "9" "swayidle"
+    killall -u "$CURRENT_USER" -e "swayidle" > "/dev/null" 2>&1
     set -e
 
     return "0"
@@ -104,71 +99,68 @@ stop() {
 }
 
 reload() {
-  stop &
+  current_status="$(status)"
 
-  status="$(status)"
+  if [ "$current_status" = "unknown" ]; then
+    exit "1"
+  fi
 
-  case "$status" in
-    "unknown")
-      exit "1"
-    ;;
-    "stopped")
-      start &
+  stop
 
-      while [ "$status" = "started" ] || [ "$status" = "partial" ]; do
-        sleep "0.5";
-        status="$(status)"
-      done
-    ;;
-  esac
+  while [ "$(status)" != "stopped" ]; do
+    sleep "0.2"
+  done
 
   start
 }
 
 toggle() {
   case "$(status)" in
-    "stopped")
+    "stopped"|"partial")
       start
+      return "0"
     ;;
     "started")
       stop
+      return "0"
+    ;;
+    *)
+      return "1"
     ;;
   esac
-
-  return "1"
 }
 
 lock() {
-  status="$(status)"
+  current_status="$(status)"
 
-  case "$status" in
+  case "$current_status" in
     "unknown")
       exit "1"
     ;;
-    "stopped")
-      start &
+    "stopped"|"partial")
+      start
 
-      while [ "$status" = "stopped" ] || [ "$status" = "partial" ]; do
-        sleep "0.5";
-        status="$(status)"
+      attempts="0"
+      while [ "$(status)" != "started" ] && [ "$attempts" -lt "25" ]; do
+        sleep "0.2"
+        attempts="$((attempts + 1))"
       done
     ;;
   esac
 
   if [ "${DISPLAY:-""}" ] && [ -z "${WAYLAND_DISPLAY:-""}" ]; then
-    exec xscreensaver-command -lock
+    exec "xscreensaver-command" -lock
   fi
 
-  # exec killall -u "${USER:-"$(whoami)"}" -s "SIGUSR1" -e "swayidle"
-  exec loginctl "lock-session"
+  exec "loginctl" "lock-session"
 }
 
-case "$1" in
+case "${1:-""}" in
   "status"|"start"|"stop"|"reload"|"lock"|"toggle")
     "$1"
   ;;
   *)
+    echo "Usage: $0 {status|start|stop|reload|lock|toggle}" >&2
     exit "2"
   ;;
 esac
-
