@@ -12,12 +12,12 @@ status() {
     ret_xsslock="$?"
     set -e
 
-    if [ "$ret_xscreensaver" -ne "0" ] && [ "$ret_xsslock" -ne "0" ]; then
+    if [ "$ret_xscreensaver" != "0" ] && [ "$ret_xsslock" != "0" ]; then
       echo "stopped"
       return "0"
     fi
 
-    if [ "$ret_xscreensaver" -ne "0" ] || [ "$ret_xsslock" -ne "0" ]; then
+    if [ "$ret_xscreensaver" != "0" ] || [ "$ret_xsslock" != "0" ]; then
       echo "partial"
       return "0"
     fi
