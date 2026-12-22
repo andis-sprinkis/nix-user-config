@@ -1,4 +1,4 @@
-7zip
+ 7zip
 acpi
 alsa-tools
 alsa-utils
@@ -73,6 +73,7 @@ jalv
 jdk-openjdk
 jq
 keepassxc
+kernel-modules-hook
 krita
 lf
 libnotify

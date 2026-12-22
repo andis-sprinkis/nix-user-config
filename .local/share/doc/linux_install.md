@@ -482,6 +482,13 @@ With LVM on LUKS, systemd-boot bootloader, hibernation, applying user personal c
     ```sh
     sudo systemctl enable pcscd.service
     ```
+
+1.  Enable kernel-modules-hook cleanup service
+
+    ```sh
+    sudo systemctl enable linux-modules-cleanup.service
+    ```
+
 1.  Enable non-root users to be able to use `allow_other` mount option with FUSE.
     In file `/etc/fuse.conf` add or uncomment line
     ```
