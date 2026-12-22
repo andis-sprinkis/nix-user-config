@@ -4,7 +4,7 @@ NL="
 "
 
 status="$(idle_manager "status")"
-user="${USER:-"$(whoami)"}"
+user="${USER:-"$(id -un)"}"
 
 if [ "${BLOCK_BUTTON:-""}" ]; then
   # shellcheck disable=SC3044
