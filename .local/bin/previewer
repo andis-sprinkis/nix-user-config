@@ -282,6 +282,30 @@ case "$MIME" in
     print_als "zip"
   ;;
   "application/zip"|"application/epub+zip"|"application/java-archive"|*"openxmlformats-officedocument"*)
+    case "${FPATH##*.}" in
+      "kra"|"krz"|"KRA"|"KRZ"|"kra~"|"krz~"|"KRA~"|"KRZ~")
+        if thumb_cache_create; then
+          if [ ! -f "${FPATH_THUMB}.png" ]; then
+            if find_util "unzip"; then
+              if unzip -p "$FPATH" "preview.png" > "${FPATH_THUMB}.png" 2> "/dev/null" || unzip -p "$FPATH" "mergedimage.png" > "${FPATH_THUMB}.png" 2> "/dev/null"; then
+                if print_chafa "${FPATH_THUMB}.png"; then
+                  echo
+                fi
+              else
+                rm -f "${FPATH_THUMB}.png"
+              fi
+            fi
+          else
+            if print_chafa "${FPATH_THUMB}.png"; then
+              echo
+            fi
+          fi
+        fi
+
+        print_exiftool
+      ;;
+    esac
+
     print_als "zip"
   ;;
   "application/x-compressed-tar")
