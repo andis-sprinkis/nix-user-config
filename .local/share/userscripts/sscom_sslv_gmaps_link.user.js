@@ -124,7 +124,7 @@
   urlLgia.searchParams.set("x", lksX);
   urlLgia.searchParams.set("y", lksY);
   urlLgia.searchParams.set("zoom", "9");
-  urlLgia.searchParams.set("basemap", "topokarte");
+  urlLgia.searchParams.set("basemap", "hibridkarte");
 
   const uriGeo = `geo:${lat},${lon}`;
 
