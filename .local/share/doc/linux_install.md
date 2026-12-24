@@ -484,7 +484,7 @@ With LVM on LUKS, systemd-boot bootloader, hibernation, applying user personal c
     sudo systemctl enable pcscd.service
     ```
 
-1.  Enable kernel-modules-hook cleanup service
+1.  Enable the kernel-modules-hook cleanup service
 
     ```sh
     sudo systemctl enable linux-modules-cleanup.service
