@@ -228,7 +228,6 @@ domain("fm.gov.lv"),
 domain("fold.lv"),
 domain("formik.org"),
 domain("freecodecamp.org"),
-domain("freedesktop.org"),
 domain("freefilesync.org"),
 domain("gentoo.org"),
 domain("getapro.lv"),
@@ -526,7 +525,9 @@ domain("zemgale.lv"),
 domain("zm.gov.lv"),
 url-prefix("https://archlinux.org/"),
 url-prefix("https://csdd.lv/"),
+url-prefix("https://freedesktop.org/wiki"),
 url-prefix("https://mikrotik.com/"),
+url-prefix("https://specifications.freedesktop.org"),
 url-prefix("https://www.w3.org/WAI/")
 {
   @media (prefers-color-scheme: dark) {
