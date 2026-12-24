@@ -3,16 +3,24 @@
 // @namespace   https://sprinkis.com
 // @match       https://www.ss.com/*
 // @match       https://www.ss.lv/*
-// @grant       none
+// @grant       GM_registerMenuCommand
+// @grant       GM_openInTab
+// @grant       GM_setClipboard
 // @run-at      document-end
-// @version     0.8.0
+// @version     0.9.2
 // @author      Andis Spriņķis
-// @description Display the location services links of Google Maps, Apple Maps, OpenStreetMap, BalticMaps, LĢIA Kartes and the geo URI in the ss.com, ss.lv listings.
+// @description Display the location services links of Google Maps, Apple Maps, OpenStreetMap, BalticMaps, LĢIA Kartes and the geo URI in the ss.com, ss.lv listings, plus Violentmonkey menu commands.
 // @downloadURL https://raw.githubusercontent.com/andis-sprinkis/nix-user-config/refs/heads/master/.local/share/userscripts/sscom_sslv_gmaps_link.user.js
 // @updateURL   https://raw.githubusercontent.com/andis-sprinkis/nix-user-config/refs/heads/master/.local/share/userscripts/sscom_sslv_gmaps_link.user.js
 // ==/UserScript==
 
 (() => {
+  // Set to false if you only want the Violentmonkey right-click/extension menu commands
+  const SHOW_INLINE_LINKS = true;
+
+  // Separator used when copying coordinates to clipboard ("\t" for spreadsheets/GIS, " " for space-separated)
+  const CLIPBOARD_SEPARATOR = "\t";
+
   const mapLinkElement = document.getElementById("mnu_map");
 
   if (!mapLinkElement?.parentElement) return;
@@ -167,22 +175,42 @@ ${uriGeo}
   const fragment = document.createDocumentFragment();
 
   for (const { label, url, newTab } of mapLinks) {
-    const span = document.createElement("span");
-    span.className = "td15";
+    if (SHOW_INLINE_LINKS) {
+      const span = document.createElement("span");
+      span.className = "td15";
 
-    const anchor = document.createElement("a");
-    anchor.href = url;
-    anchor.className = "ads_opt_link_map";
-    anchor.textContent = label;
+      const anchor = document.createElement("a");
+      anchor.href = url;
+      anchor.className = "ads_opt_link_map";
+      anchor.textContent = label;
 
-    if (newTab) {
-      anchor.target = "_blank";
-      anchor.rel = "noreferrer noopener";
+      if (newTab) {
+        anchor.target = "_blank";
+        anchor.rel = "noreferrer noopener";
+      }
+
+      span.append(" [", anchor, "]");
+      fragment.append(span);
     }
 
-    span.append(" [", anchor, "]");
-    fragment.append(span);
+    GM_registerMenuCommand(`Open in ${label}`, () => {
+      if (newTab) {
+        GM_openInTab(url, { active: true });
+      } else {
+        window.location.href = url;
+      }
+    });
   }
 
-  mapLinkElement.parentElement.after(fragment);
+  if (SHOW_INLINE_LINKS) {
+    mapLinkElement.parentElement.after(fragment);
+  }
+
+  GM_registerMenuCommand(`Copy WGS84 (${lat}\t${lon})`, () => {
+    GM_setClipboard(`${lat}${CLIPBOARD_SEPARATOR}${lon}`);
+  });
+
+  GM_registerMenuCommand(`Copy LKS-92 (${lksX}\t${lksY})`, () => {
+    GM_setClipboard(`${lksX}${CLIPBOARD_SEPARATOR}${lksY}`);
+  });
 })();
