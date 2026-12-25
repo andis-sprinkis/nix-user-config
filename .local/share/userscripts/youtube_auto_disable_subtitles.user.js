@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         YouTube Auto-Disable Subtitles
-// @namespace    http://tampermonkey.net
+// @namespace    https://sprinkis.com
 // @version      5.0
 // @description  Automatically turns off closed captions/subtitles once per video (including dynamically inserted & playlist embeds) with a short startup delay so they can still be re-enabled manually
 // @match        *://*.youtube.com/*
