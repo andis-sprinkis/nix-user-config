@@ -85,6 +85,13 @@ local function title()
       '[' .. img.width .. 'x' .. img.height .. ']'
 end
 
+local function count()
+  local mode = S.mode
+  local img = S[mode].get_image()
+  if img == nil then return end
+  S.text.status = img.index .. '/' .. S.imagelist.size
+end
+
 local function zoomreset()
   local mode = S.mode
 
@@ -223,10 +230,7 @@ for _, mode in pairs({ 'gallery', 'viewer', 'slideshow' }) do
   S[mode].on_image_change(
     function()
       title()
-
-      local img = S[mode].get_image()
-      if img == nil then return end
-      S.text.status = img.index .. '/' .. S.imagelist.size
+      count()
     end
   )
 
@@ -282,11 +286,13 @@ for _, mode in pairs({ 'viewer', 'slideshow' }) do
 
   local function img_next()
     S[mode].open('next')
+    count()
   end
 
 
   local function img_prev()
     S[mode].open('prev')
+    count()
   end
 
   S[mode].on_key('w', zoomreset)
@@ -330,8 +336,14 @@ for _, mode in pairs({ 'viewer', 'slideshow' }) do
   S[mode].on_key('p', img_prev)
   S[mode].on_key('Space', img_next)
   S[mode].on_key('Shift-space', img_prev)
-  S[mode].on_key('g', function() S[mode].open('first') end)
-  S[mode].on_key('Shift-g', function() S[mode].open('last') end)
+  S[mode].on_key('g', function()
+    S[mode].open('first')
+    count()
+  end)
+  S[mode].on_key('Shift-g', function()
+    S[mode].open('last')
+    count()
+  end)
   S[mode].on_key(
     'Shift-w',
     function()
@@ -367,11 +379,13 @@ for _, mode in pairs({ 'viewer', 'slideshow' }) do
     else
       if v + h < 0 then
         S[mode].open('prev')
+        count()
         return
       end
 
       if v + h > 0 then
         S[mode].open('next')
+        count()
         return
       end
     end
