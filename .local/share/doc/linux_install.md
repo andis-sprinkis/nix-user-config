@@ -104,6 +104,10 @@ With LVM on LUKS, systemd-boot bootloader, hibernation, applying user personal c
     ```sh
     swapon /dev/mapper/nvme0n1_luks0_volgrp0-swap
     ```
+1.  Generate fstab.
+    ```sh
+    genfstab -U /mnt >> /mnt/etc/fstab
+    ```
 1.  Update Arch official package repository mirrors.
     ```sh
     reflector --country Latvia,Lithuania,Estonia,Finland,Sweden,Poland --sort country --protocol https --latest 30 --save /etc/pacman.d/mirrorlist
@@ -111,10 +115,6 @@ With LVM on LUKS, systemd-boot bootloader, hibernation, applying user personal c
 1.  Install base packages.
     ```sh
     pacstrap /mnt base linux linux-firmware networkmanager openssh sudo neovim git terminus-font lvm2
-    ```
-1.  Generate fstab.
-    ```sh
-    genfstab -U /mnt >> /mnt/etc/fstab
     ```
 1.  Change root path of the system.
     ```sh
