@@ -126,6 +126,7 @@ bindsym Hyper_L exec --no-startup-id applications_menu_desktop
 
 bindsym Print            exec screencapture_menu_desktop silent
 bindsym $mod+Print       exec screencapture_menu_desktop
+bindsym $mod+Shift+Print exec screencapture_menu_desktop stop
 
 bindsym $mod+x exec --no-startup-id bmark_desktop
 

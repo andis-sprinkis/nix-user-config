@@ -21,6 +21,8 @@ command=""
 
 if [ "${1:-""}" = "silent" ]; then
   if [ "$action" = "screenshot" ]; then command="start"; fi
+elif [ "${1:-""}" = "stop" ]; then
+  command="stop"
 else
   labels="Start${NL}delay: ${delay}${NL}action: ${action}${NL}target: ${target}${NL}audio: ${audio}${NL}Exit"
   commands="start${NL}delay${NL}action${NL}target${NL}audio${NL}exit"
@@ -87,6 +89,10 @@ case "$command" in
     esac
 
     echo "$result"
+    exit
+  ;;
+  "stop")
+    screencapture -a "stop"
     exit
   ;;
   "exit")
