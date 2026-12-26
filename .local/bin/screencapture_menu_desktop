@@ -21,18 +21,32 @@ command=""
 
 if [ "${1:-""}" = "silent" ]; then
   if [ "$action" = "screenshot" ]; then command="start"; fi
-elif [ "${1:-""}" = "stop" ]; then
-  command="stop"
+
+  if pidof -q "wf-recorder"; then
+    command="stop"
+  fi
 else
-  labels="Start${NL}delay: ${delay}${NL}action: ${action}${NL}target: ${target}${NL}audio: ${audio}${NL}Exit"
-  commands="start${NL}delay${NL}action${NL}target${NL}audio${NL}exit"
+  if pidof -q "wf-recorder"; then
+    labels="Stop${NL}Exit"
+    commands="stop${NL}exit"
 
-  sel_line="$(echo "$labels" | menu_desktop -p "Capture:")"
-  sel_idx="$(echo "$labels" | grep -n -x "$sel_line" | cut -f"1" -d":")"
+    sel_line="$(echo "$labels" | menu_desktop -p "Recording:")"
+    sel_idx="$(echo "$labels" | grep -n -x "$sel_line" | cut -f"1" -d":")"
 
-  if [ -z "$sel_idx" ]; then exit "1"; fi
+    if [ -z "$sel_idx" ]; then exit "1"; fi
 
-  command="$(echo "$commands" | sed -e "${sel_idx}q;d")"
+    command="$(echo "$commands" | sed -e "${sel_idx}q;d")"
+  else
+    labels="Start${NL}delay: ${delay}${NL}action: ${action}${NL}target: ${target}${NL}audio: ${audio}${NL}Exit"
+    commands="start${NL}delay${NL}action${NL}target${NL}audio${NL}exit"
+
+    sel_line="$(echo "$labels" | menu_desktop -p "Capture:")"
+    sel_idx="$(echo "$labels" | grep -n -x "$sel_line" | cut -f"1" -d":")"
+
+    if [ -z "$sel_idx" ]; then exit "1"; fi
+
+    command="$(echo "$commands" | sed -e "${sel_idx}q;d")"
+  fi
 fi
 
 case "$command" in
