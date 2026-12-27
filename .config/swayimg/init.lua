@@ -89,7 +89,11 @@ local function count()
   local mode = S.mode
   local img = S[mode].get_image()
   if img == nil then return end
-  S.text.status = img.index .. '/' .. S.imagelist.size
+
+  local fname = ""
+  for part in img.path:gmatch("([^/]+)") do fname = part end
+
+  S.text.status = img.index .. '/' .. S.imagelist.size .. '\n' .. fname
 end
 
 local function zoomreset()
