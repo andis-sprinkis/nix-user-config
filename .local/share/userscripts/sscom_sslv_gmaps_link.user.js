@@ -7,7 +7,7 @@
 // @grant       GM_openInTab
 // @grant       GM_setClipboard
 // @run-at      document-end
-// @version     0.9.2
+// @version     0.9.3
 // @author      Andis Spriņķis
 // @description Display the location services links of Google Maps, Apple Maps, OpenStreetMap, BalticMaps, LĢIA Kartes and the geo URI in the ss.com, ss.lv listings, plus Violentmonkey menu commands.
 // @downloadURL https://raw.githubusercontent.com/andis-sprinkis/nix-user-config/refs/heads/master/.local/share/userscripts/sscom_sslv_gmaps_link.user.js
@@ -108,7 +108,7 @@
   // Construct URLs safely using the native URL and URLSearchParams APIs
   const urlGoogleMaps = new URL("https://www.google.com/maps");
   urlGoogleMaps.searchParams.set("t", "k");
-  urlGoogleMaps.searchParams.set("q", `loc:${lat}+${lon}`);
+  urlGoogleMaps.searchParams.set("q", `${lat},${lon}`);
   // Does not insert the map pinpoint: `https://www.google.com/maps/search/?api=1&query=${lat},${lon}`
 
   const urlAppleMaps = new URL("https://maps.apple.com/place");
