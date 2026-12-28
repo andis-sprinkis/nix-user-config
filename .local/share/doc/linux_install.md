@@ -592,7 +592,7 @@ LVM on LUKS.
     ```
 1. Add the LUKS container partition entry to file `/etc/crypttab`:
     ```
-    nvme1          UUID=<LUKS container partition UUID>    /nvme1.key
+    nvme1          UUID=<LUKS container partition UUID>    /nvme1.key    nofail,x-systemd.device-timeout=10s
     ```
 1. Get the logical volume partition UUID.
     ```sh
@@ -601,7 +601,7 @@ LVM on LUKS.
 1. Add the logical volume partition entry to file `/etc/fstab`:
     ```fstab
     # /dev/mapper/nvme1n1_luks0_volgrp0-data
-    UUID=<Logical volume partition UUID>  /mnt/nvme1 ext4 rw,relatime 0 2
+    UUID=<Logical volume partition UUID>  /mnt/nvme1 ext4 rw,relatime,nofail,x-systemd.device-timeout=10s 0 2
     ```
 1. Re-mount `/etc/fstab` file specified devices.
     ```sh
